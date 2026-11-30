@@ -173,3 +173,12 @@ test("lawful text describes tokens as usage units, keeps tax fields blank", () =
 	assert.match(s, /usage units/);
 	assert.match(s, /Bank transfer/);
 });
+
+test("invoices show the legal seller address, not the bank address", () => {
+	const orders = readFileSync("app/api/bank-transfer/orders/route.ts", "utf8");
+	const documents = readFileSync("app/api/bank-transfer/documents/route.ts", "utf8");
+	assert.match(orders, /Seller: \$\{cfg\.seller\.legalName\}, \$\{COMPANY\.address\}/);
+	assert.match(documents, /Seller: \$\{sl\.legalName\}, \$\{COMPANY\.address\}/);
+	assert.doesNotMatch(orders, /Seller: .*cfg\.seller\.(address|country)/);
+	assert.doesNotMatch(documents, /Seller: .*sl\.address/);
+});

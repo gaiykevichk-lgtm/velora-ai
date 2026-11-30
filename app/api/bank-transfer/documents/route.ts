@@ -56,7 +56,7 @@ export async function GET(req: NextRequest) {
 			const pdf = row.kind === "invoice" ? await invoicePdf({number:row.doc_number,date:new Date(row.confirmed_at).toISOString().slice(0,10),email:row.email,buyerName,method:"Bank transfer",reference:refs.join(", "),amount:shownAmount,tokens:shownTokens,paid,totalPaid:paidCents/100,status:row.status === "credited" ? "Review" : row.status}) : textPdf(`${row.kind} ${row.doc_number}`, [
 				`${String(row.kind).toUpperCase()} ${row.doc_number}`,
 				`Date: ${new Date(row.confirmed_at).toISOString().slice(0, 10)}   Order: ${row.public_number}`,
-				`Seller: ${sl.legalName}, ${sl.address}`,
+				`Seller: ${sl.legalName}, ${COMPANY.address}`,
 				`Seller registration: ${COMPANY.registration}`,
 				`Buyer: ${buyerName}, ${b.country}`,
 				`Buyer email: ${row.email}`,

@@ -10,7 +10,7 @@
 
 ## Environment
 BANK_TRANSFER_ENABLED=true enables the buyer route.
-BANK_SELLER_* holds seller display details + IBAN/BIC.
+BANK_SELLER_* holds the receiving bank account: name, IBAN/BIC, bank name, bank address and bank country. BANK_SELLER_ADDRESS/COUNTRY are the bank address only; the legal seller address on invoices comes from lib/company.ts.
 BANK_TERMS_VERSION and BANK_TERMS_TEXT freeze the accepted copy per order.
 BANK_TOKEN_VALIDITY_MONTHS and BANK_CREDIT_DAYS_AFTER_RECEIPT are shown everywhere from one source.
 Evidence upload dir must be writable by the app.

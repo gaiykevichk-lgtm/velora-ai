@@ -7,6 +7,7 @@ import { user } from "@/lib/auth";
 import { adminUser } from "@/lib/admin";
 import { dbAsync } from "@/lib/db";
 import { failure, originAllowed, unauthorized } from "@/lib/api";
+import { COMPANY } from "@/lib/company";
 import {
 	BANK_MAX_EUR,
 	BANK_MIN_EUR,
@@ -54,7 +55,7 @@ function docPdf(
 			: `${b.fullName}, ${b.country}, ${b.address}`;
 	return textPdf(`${kind} ${docNumber}`, [
 		`${kind}: ${docNumber} (version 1, ${new Date().toISOString().slice(0, 10)})`,
-		`Seller: ${cfg.seller.legalName}, ${cfg.seller.address}, ${cfg.seller.country}`,
+		`Seller: ${cfg.seller.legalName}, ${COMPANY.address}`,
 		`Buyer: ${buyerLine} <${order.email}>`,
 		`Order: ${order.public_number}, confirmed ${new Date(order.confirmed_at).toISOString()}`,
 		`Prepaid package of ${Number(order.tokens).toLocaleString("en-US")} tokens for Velora AI services, ${order.eur_amount} EUR.`,
