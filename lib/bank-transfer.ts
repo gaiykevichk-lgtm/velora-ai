@@ -306,9 +306,22 @@ export function zipFiles(files: { name: string; data: Buffer }[]): Buffer {
 	return Buffer.concat(chunks);
 }
 
+// The PDF is written as Latin-1, so letters outside it (e.g. ž, ł) are reduced
+// to their base letter instead of being truncated into wrong characters.
+function pdfText(value: string) {
+	return value
+		.split("")
+		.map((ch) => {
+			if (ch.charCodeAt(0) <= 0xff) return ch;
+			const base = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+			return /^[\x20-\x7e]+$/.test(base) ? base : "?";
+		})
+		.join("");
+}
+
 export function textPdf(title: string, lines: string[]): Buffer {
 	const safe = lines.map((l) =>
-		l.replace(/[^\x20-\x7E\xA0-\uFFFF]/g, "?").slice(0, 160),
+		pdfText(l.replace(/[^\x20-\x7E\xA0-\uFFFF]/g, "?")).slice(0, 160),
 	);
 	const content = [
 		"BT /F1 13 Tf 56 760 Td",
