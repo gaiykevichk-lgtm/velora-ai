@@ -20,6 +20,7 @@ import {
 	textPdf,
 } from "@/lib/bank-transfer";
 import { mailConfigured, sendPlainMail } from "@/lib/verify-email";
+import { recordBankEmail } from "@/lib/email-log";
 
 export const runtime = "nodejs";
 const buyerSchema = z.object({
@@ -277,6 +278,23 @@ export async function POST(req: NextRequest) {
 		).rows[0];
 		order.invoice_number = invoiceRow?.doc_number ?? order.public_number;
 		const mail = await sendOrderMail(order, origin);
+		const mailRow = (
+			await pool.query(
+				"SELECT to_email,subject,body,message_id,state,error FROM bank_mail_log WHERE order_id=$1",
+				[order.id],
+			)
+		).rows[0];
+		if (mailRow)
+			await recordBankEmail(pool, {
+				orderId: order.id,
+				kind: "order",
+				to: mailRow.to_email,
+				subject: mailRow.subject,
+				body: mailRow.body,
+				providerId: mailRow.message_id,
+				state: mailRow.state,
+				error: mailRow.error,
+			});
 		const pdf = docPdf(
 			"Order confirmation",
 			`${order.public_number}`,
@@ -438,11 +456,18 @@ export async function GET(req: NextRequest) {
 					[id],
 				)
 			).rows;
+			const emails = (
+				await pool.query(
+					"SELECT id,kind,to_email,subject,body,html,provider_id,state,last_event,last_event_at,error,sent_at FROM bank_email_log WHERE order_id=$1 ORDER BY sent_at",
+					[id],
+				)
+			).rows;
 			return NextResponse.json({
 				order,
 				payments,
 				evidence,
 				mail,
+				emails,
 				docs,
 				history,
 				refunds,

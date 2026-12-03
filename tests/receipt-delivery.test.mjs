@@ -8,7 +8,8 @@ function setup({ status = "credited", fail = false, paidCents = 2000 } = {}) {
 	let state = "pending",
 		sends = 0,
 		key,
-		payload;
+		payload,
+		emailLogs = [];
 	const pool = {
 		async query(sql, args) {
 			if (sql.startsWith("SELECT COALESCE(SUM(amount_cents)"))
@@ -47,6 +48,8 @@ function setup({ status = "credited", fail = false, paidCents = 2000 } = {}) {
 				state = "failed";
 				return { rowCount: 1 };
 			}
+			if (sql.startsWith("SELECT created_at FROM bank_audit_log"))
+				return { rows: [{ created_at: "2026-11-05T10:00:00Z" }] };
 			throw Error("Unexpected query");
 		},
 	};
@@ -73,8 +76,19 @@ function setup({ status = "credited", fail = false, paidCents = 2000 } = {}) {
 						cardInvoice: async () =>
 							(await pool.query("SELECT id,email")).rows[0],
 					}
-				: path === "./db"
-					? { dbAsync: async () => pool }
+				: path === "./bank-transfer"
+					? {
+							parisIsoDate: (value) =>
+								new Date(value).toISOString().slice(0, 10),
+						}
+					: path === "./email-log"
+						? {
+								recordBankEmail: async (db, input) => {
+									emailLogs.push(input);
+								},
+							}
+						: path === "./db"
+							? { dbAsync: async () => pool }
 					: path === "./purchase-receipt.mjs"
 						? { purchaseReceipt }
 						: path === "./verify-email"
@@ -97,6 +111,9 @@ function setup({ status = "credited", fail = false, paidCents = 2000 } = {}) {
 		},
 		get sends() {
 			return sends;
+		},
+		get emailLogs() {
+			return emailLogs;
 		},
 		get key() {
 			return key;

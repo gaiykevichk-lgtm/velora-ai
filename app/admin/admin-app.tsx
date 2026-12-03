@@ -37,6 +37,7 @@ type BankDetail = {
 	payments: any[];
 	evidence: any[];
 	mail: any;
+	emails: any[];
 	docs: any[];
 	history: any[];
 	refunds: any[];
@@ -389,11 +390,19 @@ function OrderDetail({
 		setBusy("resend");
 		setMsg("");
 		try {
-			await req("/api/payments/receipt", {
-				method: "POST",
-				body: JSON.stringify({ method: row.kind, orderId: row.id }),
-			});
-			setMsg("Receipt email resent. Tokens are not credited again.");
+			if (row.kind === "bank") {
+				await req("/api/bank-transfer/admin?action=resend-receipt", {
+					method: "POST",
+					body: JSON.stringify({ orderId: row.id }),
+				});
+			} else {
+				await req("/api/payments/receipt", {
+					method: "POST",
+					body: JSON.stringify({ method: row.kind, orderId: row.id }),
+				});
+			}
+			await onChanged();
+			setMsg("Payment confirmation email sent. Tokens were not credited again.");
 		} catch (e) {
 			setMsg((e as Error).message);
 		} finally {
@@ -544,7 +553,7 @@ function OrderDetail({
 						{[
 							["overview", "Overview"],
 							["docs", `Documents ${detail.docs.length ? `(${detail.docs.length})` : ""}`],
-							["emails", `Emails ${detail.mail ? "(1)" : ""}`],
+							["emails", `Emails ${detail.emails?.length ? `(${detail.emails.length})` : ""}`],
 							["history", `History (${detail.history.length})`],
 						].map(([k, label]) => (
 							<button
@@ -661,27 +670,78 @@ function OrderDetail({
 
 					{tab === "emails" && (
 						<Section title="Emails to Customer">
-							{detail.mail ? (
-								<div>
-									<div className="flex flex-wrap items-center gap-2 pb-3">
-										<span
-											className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-												detail.mail.state === "sent"
-													? "bg-[#0f2e1a] text-[#3ee06a]"
-													: "bg-[#331118] text-[#ff6b7d]"
-											}`}
-										>
-											{detail.mail.state === "sent" ? "Sent" : "Not sent"}
-										</span>
-										<span className="text-xs font-semibold text-[#f7efe0]">{detail.mail.subject}</span>
-										<span className="text-[11px] text-[#9a8c74]">
-											to {detail.mail.to_email} · {dt(detail.mail.sent_at)}
-										</span>
-									</div>
-									<pre className="overflow-x-auto rounded-lg border border-[#2a1c10] bg-[#1d1208] p-4 text-[11px] leading-relaxed whitespace-pre-wrap text-[#d9cfba]">
-										{detail.mail.body}
-									</pre>
-								</div>
+							<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+								<p className="text-[11px] text-[#9a8c74]">
+									Status comes from the email provider. “Sent” means accepted; “Delivered” means the provider confirmed delivery.
+								</p>
+								<button
+									type="button"
+									disabled={busy === "status"}
+									onClick={async () => {
+										setBusy("status");
+										setMsg("");
+										try {
+											const r = await req<{ checked: number; updated: number; unavailable: number }>(
+												"/api/bank-transfer/admin?action=email-status",
+												{ method: "POST", body: JSON.stringify({ orderId: row.id }) },
+											);
+											await onChanged();
+											setMsg(
+												r.unavailable
+													? `Statuses checked for ${r.checked} emails; ${r.unavailable} could not be reached, try again.`
+													: `Statuses updated (${r.checked} emails checked).`,
+											);
+										} catch (e) {
+											setMsg((e as Error).message);
+										} finally {
+											setBusy("");
+										}
+									}}
+									className="inline-flex items-center gap-1.5 rounded-lg border border-[#3a2a1a] bg-[#1d1208] px-3 py-1.5 text-xs font-bold text-[#d9cfba] hover:text-white disabled:opacity-60"
+								>
+									<RefreshCw size={13} /> Refresh statuses
+								</button>
+							</div>
+							{detail.emails?.length ? (
+								<ul className="space-y-4">
+									{[...detail.emails].reverse().map((m: any) => (
+										<li key={m.id} className="rounded-lg border border-[#2a1c10] bg-[#1d1208] p-4">
+											<div className="flex flex-wrap items-center gap-2 pb-2">
+												<span
+													className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+														m.state === "delivered"
+															? "bg-[#0f2e1a] text-[#3ee06a]"
+															: m.state === "failed"
+																? "bg-[#331118] text-[#ff6b7d]"
+																: m.state === "sent"
+																	? "bg-[#33220f] text-[#ffe4a6]"
+																	: "border border-[#3a2a1a] text-[#9a8c74]"
+													}`}
+												>
+													{m.state === "delivered"
+														? "Delivered"
+														: m.state === "failed"
+															? "Failed"
+															: m.state === "sent"
+																? "Sent"
+																: "Not sent"}
+												</span>
+												<span className="text-[11px] font-semibold text-[#9a8c74]">
+													{m.kind === "receipt" ? "Payment received" : "Bank transfer details"}
+												</span>
+												<span className="text-xs font-semibold text-[#f7efe0]">{m.subject}</span>
+											</div>
+											<div className="pb-2 text-[11px] text-[#9a8c74]">
+												to {m.to_email} · sent {dt(m.sent_at)}
+												{m.last_event_at ? ` · ${m.last_event} ${dt(m.last_event_at)}` : ""}
+												{m.error ? ` · ${m.error}` : ""}
+											</div>
+											<pre className="overflow-x-auto rounded-md border border-[#2a1c10] bg-[#120a05] p-3 text-[11px] leading-relaxed whitespace-pre-wrap text-[#d9cfba]">
+												{m.body}
+											</pre>
+										</li>
+									))}
+								</ul>
 							) : (
 								<p className="text-xs text-[#9a8c74]">No email recorded yet.</p>
 							)}

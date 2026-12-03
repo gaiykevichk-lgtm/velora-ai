@@ -64,6 +64,38 @@ export function bankConfig() {
 	};
 }
 
+// Accounting dates are shown in Paris time with its zone, never in server or UTC time.
+const PARIS_TZ = "Europe/Paris";
+export function formatParisDate(value: Date | string) {
+	return new Intl.DateTimeFormat("en-GB", {
+		timeZone: PARIS_TZ,
+		day: "numeric",
+		month: "long",
+		year: "numeric",
+	}).format(new Date(value));
+}
+export function formatParisDateTime(value: Date | string) {
+	return new Intl.DateTimeFormat("en-GB", {
+		timeZone: PARIS_TZ,
+		day: "numeric",
+		month: "long",
+		year: "numeric",
+		hour: "2-digit",
+		minute: "2-digit",
+		hour12: false,
+		timeZoneName: "short",
+	}).format(new Date(value));
+}
+// YYYY-MM-DD in Paris time, for receipt bodies that expect an ISO day.
+export function parisIsoDate(value: Date | string) {
+	return new Intl.DateTimeFormat("en-CA", {
+		timeZone: PARIS_TZ,
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit",
+	}).format(new Date(value));
+}
+
 export function amountToTokens(eur: number) {
 	return eur * 100;
 }

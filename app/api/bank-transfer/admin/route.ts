@@ -13,6 +13,7 @@ import {
 	buildOrderDossier,
 } from "@/lib/bank-transfer";
 import { deliverPurchaseReceipt } from "@/lib/receipt-delivery";
+import { refreshEmailStatuses } from "@/lib/email-log";
 import { grantTokens } from "@/lib/tokens";
 
 export const runtime = "nodejs";
@@ -90,6 +91,37 @@ export async function POST(req: NextRequest) {
 		const pool = await dbAsync();
 		if (!("connect" in pool))
 			throw new Error("Bank transfer admin requires persistent PostgreSQL.");
+		if (action === "resend-receipt") {
+			// Sends the payment-confirmation email again. Never credits tokens or
+			// creates a new invoice; the send is recorded in the order's email log.
+			const parsed = markSchema.safeParse(await req.json().catch(() => null));
+			if (!parsed.success)
+				return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+			const current = (
+				await pool.query("SELECT status FROM bank_orders WHERE id=$1", [
+					parsed.data.orderId,
+				])
+			).rows[0];
+			if (!current)
+				return NextResponse.json({ error: "Order not found." }, { status: 404 });
+			if (current.status !== "credited")
+				return NextResponse.json(
+					{ error: "Confirmation can be resent only after tokens are credited." },
+					{ status: 409 },
+				);
+			await deliverPurchaseReceipt("bank", parsed.data.orderId, {
+				resend: true,
+				actor: admin.email,
+			});
+			return NextResponse.json({ sent: true });
+		}
+		if (action === "email-status") {
+			const parsed = markSchema.safeParse(await req.json().catch(() => null));
+			if (!parsed.success)
+				return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+			const result = await refreshEmailStatuses(pool, parsed.data.orderId);
+			return NextResponse.json(result);
+		}
 		if (action === "grant") {
 			// Support tool: credit tokens to an existing account without an order.
 			const parsed = z

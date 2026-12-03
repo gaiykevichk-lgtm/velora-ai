@@ -5,7 +5,12 @@ import { user } from "@/lib/auth";
 import { adminUser } from "@/lib/admin";
 import { dbAsync } from "@/lib/db";
 import { failure, unauthorized } from "@/lib/api";
-import { bankConfig, textPdf } from "@/lib/bank-transfer";
+import {
+	bankConfig,
+	formatParisDate,
+	formatParisDateTime,
+	textPdf,
+} from "@/lib/bank-transfer";
 import { COMPANY } from "@/lib/company";
 import { invoicePdf } from "@/lib/invoice-pdf.mjs";
 import { bankInvoicePayment } from "@/lib/bank-invoice-state.mjs";
@@ -51,11 +56,28 @@ export async function GET(req: NextRequest) {
 						).rows
 					: [];
 			const { paid, paidCents, refs } = bankInvoicePayment(row, payments);
+			// Payment Confirmation: order date and credit date are separate facts.
+			// The credit date comes from the stored credit event, never from the order.
+			const creditedAt =
+				row.kind === "receipt"
+					? (
+							await pool.query(
+								"SELECT created_at FROM bank_audit_log WHERE order_id=$1 AND action='order.credited' ORDER BY created_at DESC LIMIT 1",
+								[row.order_id],
+							)
+						).rows[0]?.created_at ?? null
+					: null;
 			const shownTokens = Number(row.credited_tokens ?? row.tokens);
 			const shownAmount = paid ? paidCents / 100 : Number(row.eur_amount);
 			const pdf = row.kind === "invoice" ? await invoicePdf({number:row.doc_number,date:new Date(row.confirmed_at).toISOString().slice(0,10),email:row.email,buyerName,method:"Bank transfer",reference:refs.join(", "),amount:shownAmount,tokens:shownTokens,paid,totalPaid:paidCents/100,status:row.status === "credited" ? "Review" : row.status}) : textPdf(`${row.kind} ${row.doc_number}`, [
 				`${String(row.kind).toUpperCase()} ${row.doc_number}`,
-				`Date: ${new Date(row.confirmed_at).toISOString().slice(0, 10)}   Order: ${row.public_number}`,
+				...(row.kind === "receipt"
+					? [
+							`Order: ${row.public_number}`,
+							`Order date: ${formatParisDate(row.confirmed_at)}`,
+							`Tokens credited on: ${creditedAt ? formatParisDateTime(creditedAt) : "not credited yet"} (Paris time)`,
+						]
+					: [`Date: ${new Date(row.confirmed_at).toISOString().slice(0, 10)}   Order: ${row.public_number}`]),
 				`Seller: ${sl.legalName}, ${COMPANY.address}`,
 				`Seller registration: ${COMPANY.registration}`,
 				`Buyer: ${buyerName}, ${b.country}`,
