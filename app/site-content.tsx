@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { BrenqLogo } from "./logo";
 import {
 	ContactForm,
@@ -277,10 +278,12 @@ export function SiteHeader() {
 						{name}
 					</Link>
 				))}
+				<Link href="/examples">Gallery</Link>
 			</nav>
-			<Link className="v-outline" href="/studio?mode=video&auth=open">
-				Log in ↗
-			</Link>
+			<div className="access">
+				<Link href="/studio?mode=video&auth=open">Log in</Link>
+				<Link className="v-button" href="/studio?mode=image">Open studio <span><ArrowUpRight size={17}/></span></Link>
+			</div>
 		</header>
 	);
 }

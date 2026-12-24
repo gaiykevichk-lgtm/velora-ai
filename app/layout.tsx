@@ -4,6 +4,7 @@ import "./landing.css";
 import "./studio.css";
 import "./editorial.css";
 import "./reference.css";
+import "./creative.css";
 
 export const metadata: Metadata = {
 	title: "BRENQ AI — Automated AI Video & Image Generation",

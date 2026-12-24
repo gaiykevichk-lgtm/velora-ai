@@ -1,8 +1,65 @@
-import Link from "next/link";
+import { ArrowRight, ImageIcon, Video, Sparkles, Clapperboard, Wallet, Layers, SlidersHorizontal } from "lucide-react";
 import { ExampleGallery } from "./example-gallery";
+import { Frame } from "./frame";
 import { SiteHeader, SiteFooter, FaqSection, serviceCategories } from "./site-content";
 import { ContactForm, TokenEstimator } from "./public-controls";
 import { COMPANY } from "@/lib/company";
-const benefits=[["Smart Prompt Control","Guide generation with prompts and the available settings — no complex editing required."],["Consistent AI Performance","Explore AI-powered generation through one self-serve workflow. Results vary by prompt and model limitations."],["Intuitive Creation Tools","Write your prompt, choose your settings and find the generated result in your account."],["Smooth Creative Workflow","Move from your idea to automated output without a manual production service."]];
-const features=[["Smart Prompt Control","Describe your idea in your own words."],["Powered by an AI Engine","Generate content using the platform’s configured AI tools."],["Automated Video Generation","Submit your request and track processing in your account. Completion times vary."],["Adjustable Style Controls","Choose from settings actually available in the studio."],["Built for Modern Creators","Experiment and iterate within a self-serve creative workflow."]];
-export default function Home(){return <div className="v-site"><SiteHeader/><main><section className="v-hero"><span className="v-eyebrow">BRENQ AI · AUTOMATED CREATION</span><h1>AI video magic<br/><span>from your imagination</span></h1><form action="/studio" method="get" className="v-prompt"><input type="hidden" name="mode" value="video"/><label className="sr-only" htmlFor="hero-prompt">Type your imagination</label><input id="hero-prompt" name="prompt" placeholder="Type your imagination" required maxLength={8000}/><button className="v-button" type="submit">Generate ↗</button></form><p>Describe your idea, choose your settings, and let AI create.<br/>No manual production. No monthly subscription.</p></section><ExampleGallery compact/><section className="v-section" id="why"><span className="v-eyebrow">SMART CHOOSE</span><h2>Why creators<br/><span>choose us</span></h2><p className="v-intro">{COMPANY.platformName} is a self-serve AI creation platform. Describe your idea, adjust available settings, and generate content automatically.</p><div className="v-grid">{benefits.map(([title,text],i)=><article className="v-card" key={title}><span className="v-number">0{i+1}</span><h3>{title}</h3><p>{text}</p></article>)}</div><Link href="/studio?mode=video" className="v-button">Generate your video ↗</Link></section><div className="v-marquee" aria-hidden="true">AI VIDEO CREATION · GENERATE. EXPLORE. CREATE · CREATIVE AUTOMATION ·</div><section className="v-section" id="features"><span className="v-eyebrow">OUR FEATURES</span><h2>Features for Creators</h2><p className="v-intro">A direct path from your prompt to AI-generated content.</p><div className="v-feature-list">{features.map(([title,text],i)=><article key={title}><span>0{i+1}</span><h3>{title}</h3><p>{text}</p></article>)}</div></section><section className="v-section" id="services"><span className="v-eyebrow">SERVICES</span><h2>AI Video<br/><span>Creation Studio</span></h2><p className="v-intro">Create with automated tools. Explore the service categories below; availability is stated clearly.</p><div className="v-grid v-service-grid">{serviceCategories.map(([title,text,status])=><article className="v-card" key={title}><h3>{title}</h3><p>{text}</p><p className="v-status">{status}</p></article>)}</div><Link href="/services" className="v-outline">Explore services ↗</Link></section><TokenEstimator/><ContactForm/><section className="v-section v-feedback"><span className="v-eyebrow">HAVE YOUR SAY</span><h2>Your feedback matters</h2><p>Verified {COMPANY.platformName} customer testimonials are not available yet. We do not reproduce another platform’s reviews.</p><a className="v-outline" href={`mailto:${COMPANY.email}?subject=${encodeURIComponent(`${COMPANY.platformName} feedback`)}`}>Share your feedback ↗</a></section><FaqSection/></main><SiteFooter/></div>;}
+
+const benefits = [
+	[Clapperboard, "One studio", "Move from a script to a still or a video without switching tools."],
+	[SlidersHorizontal, "Creative control", "Set the aspect ratio and guide the result with a reference image."],
+	[Layers, "Saved projects", "Return to past prompts and download your finished work."],
+	[Wallet, "Pay per creation", "See the token cost before you generate. No subscription."],
+] as const;
+
+export default function Home() {
+	return <div className="v-site">
+		<SiteHeader/>
+		<main>
+			<section className="v-hero">
+				<Frame/>
+				<div className="hero-copy">
+					<div className="v-eyebrow"><Sparkles size={15}/> AI creative studio</div>
+					<h1>Create images.<br/><em>Direct motion.</em></h1>
+					<p>Turn a few words into a photograph or a cinematic clip.</p>
+					<form className="prompt-panel" action="/studio" method="get">
+						<div className="mode-row">
+							<label><input type="radio" name="mode" value="image" defaultChecked/><ImageIcon size={16}/> Image</label>
+							<label><input type="radio" name="mode" value="video"/><Video size={17}/> Video</label>
+						</div>
+						<div className="prompt-row">
+							<label className="sr-only" htmlFor="hero-prompt">Type your imagination</label>
+							<input id="hero-prompt" name="prompt" placeholder="Describe a scene…" required maxLength={8000}/>
+							<button className="v-button">Generate <ArrowRight size={17}/></button>
+						</div>
+					</form>
+				</div>
+			</section>
+			<ExampleGallery compact/>
+			<section className="v-section" id="why">
+				<span className="v-eyebrow">Inside BRENQ</span>
+				<h2>From first draft to final frame</h2>
+				<div className="v-grid">{benefits.map(([Icon,title,body]) =>
+					<article className="v-card" key={title}><Icon color="#b9a1ff"/><h3>{title}</h3><p>{body}</p></article>)}</div>
+			</section>
+			<section className="v-section" id="features">
+				<span className="v-eyebrow">How it works</span>
+				<div className="v-feature-list">{[
+					["Describe the shot", "Start with a subject, a setting and the quality of light."],
+					["Choose a format", "Pick a still or a video, then frame it for your screen."],
+					["Make it yours", "Generate, review in your workspace and download the result."],
+				].map(([title,body],index) => <article key={title}><span>0{index+1}</span><h3>{title}</h3><p>{body}</p></article>)}</div>
+			</section>
+			<section className="v-section" id="services">
+				<h2>Creative tools</h2>
+				<div className="v-grid v-service-grid">{serviceCategories.slice(0,3).map(([title,body],index) =>
+					<a className="v-card" key={title} href={`/studio?mode=${["video","image","text"][index]}`}><ArrowRight/><h3>{title}</h3><p>{body}</p></a>)}</div>
+			</section>
+			<TokenEstimator/>
+			<ContactForm/>
+			<section className="v-section v-feedback"><a className="v-outline" href={`mailto:${COMPANY.email}?subject=BRENQ%20AI%20feedback`}>Share feedback <ArrowRight size={16}/></a></section>
+			<FaqSection/>
+		</main>
+		<SiteFooter/>
+	</div>;
+}

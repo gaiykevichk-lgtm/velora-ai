@@ -1,11 +1,8 @@
 "use client";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { COMPANY, TOKENS_PER_EUR } from "@/lib/company";
 export function CookiePreferences() {
 	const [open, setOpen] = useState(false);
-	useEffect(() => {
-		setOpen(!localStorage.getItem("brenq-cookie-preferences"));
-	}, []);
 	function save() {
 		localStorage.setItem(
 			"brenq-cookie-preferences",
