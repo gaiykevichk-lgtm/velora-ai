@@ -129,6 +129,19 @@ test("bank config is explicit draft until real details are set", () => {
 	assert.throws(() => bankConfig(), /Bank transfer details/);
 });
 
+test("the default recipient remains BRENQ when the deployment leaves its name blank", () => {
+	const previous = { ...process.env };
+	try {
+		process.env.DATABASE_URL = "postgresql://example.invalid/test";
+		delete process.env.BANK_SELLER_NAME;
+		assert.equal(bankConfig().seller.legalName, "BRENQ");
+		process.env.BANK_SELLER_NAME = " ";
+		assert.equal(bankConfig().seller.legalName, "BRENQ");
+	} finally {
+		process.env = previous;
+	}
+});
+
 test("two recipient accounts retain their own currency, bank and credit terms", () => {
 	const previous = { ...process.env };
 	try {

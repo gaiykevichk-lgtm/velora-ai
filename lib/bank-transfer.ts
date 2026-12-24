@@ -121,7 +121,7 @@ export const FINAL_BANK_TERMS_TEXT =
 	"The seller is BRENQ (registered seller details to be confirmed).";
 
 export function bankConfig() {
-	const legalName = process.env.BANK_SELLER_NAME?.trim() ?? "";
+	const legalName = process.env.BANK_SELLER_NAME?.trim() || "BRENQ";
 	const accounts = BANK_ACCOUNT_IDS.map((id) => {
 		const account = BANK_ACCOUNTS[id];
 		const iban = account.iban.replace(/\s+/g, "").toUpperCase();

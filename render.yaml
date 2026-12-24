@@ -55,7 +55,7 @@ services:
       - key: BANK_TRANSFER_ENABLED
         value: "false"
       - key: BANK_SELLER_NAME
-        value: BRENQ
+        sync: false
       - key: BANK_TERMS_VERSION
         value: 2026-12-24-v1
 
