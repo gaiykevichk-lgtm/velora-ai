@@ -13,7 +13,7 @@ export async function generateMetadata({
 	const { slug } = await params;
 	if (!(slug in pages)) return {};
 	const page = pages[slug as SitePage];
-	return { title: `${page.title} | Velora`, description: page.lead };
+	return { title: `${page.title} | BRENQ AI`, description: page.lead };
 }
 export default async function EditorialPage({
 	params,

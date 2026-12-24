@@ -6,8 +6,8 @@ test('public pages use the agreed navigation and canonical legal routes',()=>{
  const s=source('app/site-content.tsx');
  for(const route of ['/services','/pricing','/about','/contacts','/faq','/terms-and-conditions','/privacy-policy']) assert.ok(s.includes(route));
  assert.doesNotMatch(s,/Field Guide|human-assisted|Visa|Mastercard|Priority GPU|Dedicated API/);
- assert.match(s,/Omnix21/);assert.match(s,/COMPANY\.registration/);assert.match(s,/COMPANY\.email/);assert.match(s,/COMPANY\.phone/);assert.match(s,/TokenEstimator/);assert.doesNotMatch(s,/ORIA|oria\.com\.im|34637558778|108 261 926/);
- const c=source('lib/company.ts');assert.match(c,/107 643 348 R\.C\.S\. Paris/);assert.match(c,/contact@omnix-21\.com/);assert.match(c,/\+33 6 87 35 58 25/);
+ assert.match(s,/COMPANY\.name/);assert.match(s,/COMPANY\.registration/);assert.match(s,/COMPANY\.email/);assert.match(s,/COMPANY\.phone/);assert.match(s,/TokenEstimator/);assert.doesNotMatch(s,/Velora|Omnix|ORIA|oria\.com\.im|34637558778|108 261 926/);
+ const c=source('lib/company.ts');assert.match(c,/BRENQ SAS/);assert.match(c,/contact@brenqai\.com/);assert.match(c,/BRENQ AI/);assert.match(c,/https:\/\/brenqai\.com/);assert.doesNotMatch(source('app/site-content.tsx'),/Velora|Omnix|veloraai/);
 });
 test('home sections follow reference order without additional model marketing',()=>{
  const s=source('app/page.tsx');const order=['v-hero','ExampleGallery compact','id="why"','id="features"','id="services"','<ContactForm','v-feedback','<FaqSection'];

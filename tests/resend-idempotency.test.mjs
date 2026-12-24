@@ -24,7 +24,7 @@ test("Resend receipt requests carry stable idempotency key", async () => {
 	const oldKey = process.env.RESEND_API_KEY;
 	const oldFrom = process.env.SMTP_FROM;
 	process.env.RESEND_API_KEY = "re_test";
-	process.env.SMTP_FROM = "Velora <test@example.com>";
+	process.env.SMTP_FROM = "BRENQ <test@example.com>";
 	let header;
 	globalThis.fetch = async (_url, opts) => {
 		header = opts.headers["Idempotency-Key"];

@@ -1,47 +1,49 @@
 @import "tailwindcss";
 
 :root {
-	/* Vidorya palette */
-	--background: #170d06;
+	/* BRENQ dark violet palette */
+	--background: #0c0818;
 	--foreground: #ffffff;
-	--card: #1f140b;
+	--card: #160f2b;
+	--sidebar: #090614;
+	--footer: #080512;
 	--card-foreground: #ffffff;
-	--popover: #1f140b;
+	--popover: #160f2b;
 	--popover-foreground: #ffffff;
-	--primary: #ffe4a6;
-	--primary-foreground: #170d06;
-	--secondary: #2a1c10;
-	--secondary-foreground: #ffe4a6;
-	--muted: #2a1c10;
-	--muted-foreground: #b8ac90;
-	--accent: #f54900;
+	--primary: #f0e6ff;
+	--primary-foreground: #0c0818;
+	--secondary: #1a1233;
+	--secondary-foreground: #f0e6ff;
+	--muted: #1c1336;
+	--muted-foreground: #b9aee0;
+	--accent: #7c3aed;
 	--accent-foreground: #ffffff;
-	--accent-bright: #f3913e;
-	--accent-soft: #ffe4a6;
-	--accent-deep: #e93e3a;
+	--accent-bright: #a78bfa;
+	--accent-soft: #f0e6ff;
+	--accent-deep: #e0457b;
 	--destructive: #ff3355;
 	--success: #00a447;
 	--warning: #ff9000;
-	--border: #3a2a1a;
-	--border-light: #523c27;
-	--input: #2a1c10;
-	--ring: #ffe4a6;
-	--gold: #ffe4a6;
-	--text-body: #b8ac90;
-	--text-grey: #8a7e6f;
+	--border: #2a1f4d;
+	--border-light: #3d2e6b;
+	--input: #1c1336;
+	--ring: #a78bfa;
+	--gold: #f0e6ff;
+	--text-body: #b9aee0;
+	--text-grey: #8a80b0;
 	--gradient-orange: linear-gradient(
 		104.5deg,
-		#f3913e 2.86%,
-		#f54900 54.24%,
-		#e93e3a 95.32%
+		#a78bfa 2.86%,
+		#7c3aed 54.24%,
+		#e0457b 95.32%
 	);
-	--gradient-card: linear-gradient(180deg, #23160c 0%, #170d06 100%);
+	--gradient-card: linear-gradient(180deg, #1a1233 0%, #0c0818 100%);
 	--radius: 1rem;
 
 	/* Legacy mapping compatibility */
 	--ink: #ffffff;
-	--cream: #170d06;
-	--line: #3a2a1a;
+	--cream: #0c0818;
+	--line: #2a1f4d;
 }
 
 * {
@@ -92,14 +94,14 @@ a {
 }
 
 ::-webkit-scrollbar-track {
-	background: #170d06;
+	background: #0c0818;
 }
 
 ::-webkit-scrollbar-thumb {
-	background: #3a2a1a;
+	background: #2a1f4d;
 	border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-	background: #523c27;
+	background: #3d2e6b;
 }

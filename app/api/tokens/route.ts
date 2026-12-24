@@ -35,7 +35,7 @@ export async function GET() {
 			expiryTrackingEnabled: true,
 			topupEnabled: false,
 			purchaseMethod: "bank-transfer-or-card",
-			purchaseNote: "Buy in Studio: card checkout through Infini is credited automatically after the payment is verified; bank transfers are credited after Omnix21 confirms the receipt.",
+			purchaseNote: "Buy in Studio: card checkout through Infini is credited automatically after the payment is verified; bank transfers are credited after BRENQ SAS confirms the receipt.",
 			transactions: txsRes.rows,
 		});
 	} catch (e) {

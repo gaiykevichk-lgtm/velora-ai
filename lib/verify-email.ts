@@ -1,8 +1,8 @@
 // Email verification delivery through Resend's SMTP endpoint (no new dependencies).
 // Configuration (all server-side, never NEXT_PUBLIC_*):
 //   SMTP_HOST, SMTP_PORT (default 587), SMTP_USER, SMTP_PASSWORD,
-//   SMTP_FROM (e.g. "Velora <no-reply@veloraai.pro>"),
-//   APP_BASE_URL (e.g. https://veloraai.pro) — used to build the verify link.
+//   SMTP_FROM (e.g. "BRENQ <no-reply@brenqai.com>"),
+//   APP_BASE_URL (e.g. https://brenqai.com) — used to build the verify link.
 // If SMTP is not configured, the verify link is logged to the server console
 // and returned to the API caller only in development (never in production).
 import { createHash, randomBytes } from "node:crypto";
@@ -130,7 +130,7 @@ async function smtpSend(opts: {
 	});
 	try {
 		await ready([220]);
-		await send(`EHLO velora\r\n`);
+		await send(`EHLO brenq\r\n`);
 		const ehlo = await ready([250]);
 		if (opts.port === 587 && /STARTTLS/i.test(ehlo)) {
 			await send("STARTTLS\r\n");
@@ -141,7 +141,7 @@ async function smtpSend(opts: {
 				servername: opts.host,
 			});
 			buffer = "";
-			await send(`EHLO velora\r\n`);
+			await send(`EHLO brenq\r\n`);
 			await ready([250]);
 		}
 		if (opts.user) {
@@ -160,7 +160,7 @@ async function smtpSend(opts: {
 		await ready([250, 251]);
 		await send("DATA\r\n");
 		await ready([354]);
-		const boundary = `velora-${randomBytes(18).toString("hex")}`;
+		const boundary = `brenq-${randomBytes(18).toString("hex")}`;
 		const encode = (s: string) =>
 			Buffer.from(s, "utf8")
 				.toString("base64")
@@ -285,9 +285,9 @@ export async function sendHtmlMail(
 
 export async function sendVerificationEmail(to: string, token: string) {
 	const link = verificationLink(token);
-	const subject = "Confirm your Velora account";
+	const subject = "Confirm your BRENQ account";
 	const text =
-		`Welcome to Velora!\n\n` +
+		`Welcome to BRENQ!\n\n` +
 		`Please confirm your email address by opening this link (valid for 24 hours):\n${link}\n\n` +
 		`If you did not create this account, ignore this message.`;
 	if (!mailConfigured()) {

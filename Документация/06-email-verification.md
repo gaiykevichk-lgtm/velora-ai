@@ -1,6 +1,8 @@
 # Подтверждение почты (email verification)
 
-Статус: механизм подтверждения реализован и проверен на production. Доставка идёт через HTTPS API Resend (`POST https://api.resend.com/emails`, порт 443) — это обходит блокировку исходящего SMTP на хостинге; при отсутствии `RESEND_API_KEY` код откатывается на SMTP `smtp.resend.com:587`. Домен `veloraai.pro` подтверждён в Resend (регион eu-west-1).
+> Для BRENQ AI: домен `brenqai.com`, отправитель `BRENQ <no-reply@brenqai.com>`, `APP_BASE_URL=https://brenqai.com`, проект `/home/user/brenq-ai`. Ниже — исторический отчёт проверки на Velora; адрес onrender и сервис `velora-ai` относятся к тому прогону.
+
+Статус: механизм подтверждения реализован и проверен на production. Доставка идёт через HTTPS API Resend (`POST https://api.resend.com/emails`, порт 443) — это обходит блокировку исходящего SMTP на хостинге; при отсутствии `RESEND_API_KEY` код откатывается на SMTP `smtp.resend.com:587`. Домен `veloraai.pro` подтверждён в Resend (регион eu-west-1). Для BRENQ нужно подтвердить в Resend домен `brenqai.com` и выставить `SMTP_FROM=BRENQ <no-reply@brenqai.com>`.
 
 ## Как работает
 
@@ -31,8 +33,8 @@
 | `SMTP_PORT` | По умолчанию `587` (STARTTLS) |
 | `SMTP_USER` | По умолчанию `resend` |
 | `SMTP_PASSWORD` | Резервный вариант вместо `RESEND_API_KEY` |
-| `SMTP_FROM` | Например `Velora <no-reply@veloraai.pro>` |
-| `APP_BASE_URL` | Базовый URL для ссылки, например `https://veloraai.pro` |
+| `SMTP_FROM` | Например `BRENQ <no-reply@brenqai.com>` |
+| `APP_BASE_URL` | Базовый URL для ссылки, например `https://brenqai.com` |
 
 ## Поведение без ключа Resend
 
@@ -53,7 +55,7 @@
 
 ## Что осталось для продакшена
 
-1. Добавить `RESEND_API_KEY` в переменные окружения Render и подтвердить домен `veloraai.pro` в Resend. Отправитель задан как `Velora <no-reply@veloraai.pro>`; базовый URL подтверждения — `https://veloraai.pro`.
+1. Добавить `RESEND_API_KEY` в переменные окружения Render и подтвердить домен `brenqai.com` в Resend. Отправитель задан как `BRENQ <no-reply@brenqai.com>`; базовый URL подтверждения — `https://brenqai.com`.
 2. Запушить `main` в GitHub (sandbox без credentials — push не удался:
    `could not read Username for 'https://github.com'`), чтобы Render
    с `autoDeploy: true` подхватил изменения, либо деплой вручную.

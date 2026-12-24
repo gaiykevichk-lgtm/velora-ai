@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
 			amount: String(order.eur_amount),
 			currency: "EUR",
 			email: order.email,
-			order_desc: `Velora AI — ${order.tokens} prepaid tokens`,
+			order_desc: `BRENQ AI — ${order.tokens} prepaid tokens`,
 			success_url: `${config.appOrigin}/studio?topup=open&paymentOrder=${order.id}`,
 			failure_url: `${config.appOrigin}/studio?topup=open&paymentOrder=${order.id}`,
 			// Omit pay_methods: only merchant-approved configured methods are offered.

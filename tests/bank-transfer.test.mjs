@@ -66,7 +66,7 @@ test("order mail carries reference, exact amount and credit window", () => {
 			buyer: {},
 			creditDays: 2,
 		},
-		"https://veloraai.pro",
+		"https://brenqai.com",
 	);
 	assert.ok(
 		body.includes("Payment reference: Invoice INV-2026-000123") &&

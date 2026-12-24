@@ -1,10 +1,10 @@
-/* Vidorya dark warm-amber studio styling */
+/* BRENQ dark violet studio styling */
 .shell {
 	--ink: #ffffff;
-	--muted: #8a7e6f;
-	--cream: #170d06;
-	--line: #3a2a1a;
-	background: #170d06;
+	--muted: #8a80b0;
+	--cream: #0c0818;
+	--line: #2a1f4d;
+	background: #0c0818;
 	color: #ffffff;
 	min-height: 100vh;
 	display: flex;
@@ -13,8 +13,8 @@
 .sidebar {
 	width: 250px;
 	flex: 0 0 250px;
-	background: #120a05;
-	border-right: 1px solid #3a2a1a;
+	background: #090614;
+	border-right: 1px solid #2a1f4d;
 	display: flex;
 	flex-direction: column;
 	min-height: 100vh;
@@ -31,7 +31,7 @@
 }
 
 .side-label {
-	color: #8a7e6f;
+	color: #8a80b0;
 	font-size: 10px;
 	font-weight: 800;
 	letter-spacing: 1.5px;
@@ -53,7 +53,7 @@
 	border: 1px solid transparent;
 	background: none;
 	border-radius: 10px;
-	color: #b8ac90;
+	color: #b9aee0;
 	text-align: left;
 	padding: 0 14px;
 	font-size: 13px;
@@ -65,33 +65,33 @@
 }
 
 .nav-item:hover {
-	background: #1f140b;
+	background: #160f2b;
 	color: #ffffff;
 }
 
 .nav-item.selected {
-	background: #24160c;
-	border-color: #523c27;
-	color: #ffe4a6;
+	background: #1a1233;
+	border-color: #3d2e6b;
+	color: #f0e6ff;
 }
 
 .nav-indicator {
 	margin-left: auto;
 	width: 6px;
 	height: 6px;
-	background: #f54900;
+	background: #7c3aed;
 	border-radius: 50%;
-	box-shadow: 0 0 8px #f54900;
+	box-shadow: 0 0 8px #7c3aed;
 }
 
 .side-rule {
-	border-top: 1px solid #2a1c10;
+	border-top: 1px solid #1a1233;
 	margin: 24px 8px;
 }
 
 .token-balance-widget {
-	background: #1f140b;
-	border: 1px solid #3a2a1a;
+	background: #160f2b;
+	border: 1px solid #2a1f4d;
 	border-radius: 14px;
 	padding: 16px;
 	margin: 0 4px 16px;
@@ -100,7 +100,7 @@
 .token-balance-widget .token-count {
 	font-size: 24px;
 	font-weight: 900;
-	color: #ffe4a6;
+	color: #f0e6ff;
 	letter-spacing: -0.02em;
 	display: flex;
 	align-items: center;
@@ -112,9 +112,9 @@
 	width: 100%;
 	background: linear-gradient(
 		104.5deg,
-		#f3913e 2.86%,
-		#f54900 54.24%,
-		#e93e3a 95.32%
+		#a78bfa 2.86%,
+		#7c3aed 54.24%,
+		#e0457b 95.32%
 	);
 	color: #ffffff;
 	border: none;
@@ -159,7 +159,7 @@
 	text-align: left;
 	padding: 9px 12px;
 	border-radius: 8px;
-	color: #8a7e6f;
+	color: #8a80b0;
 	font-size: 12px;
 	transition:
 		background 0.15s,
@@ -168,9 +168,9 @@
 
 .recent:hover,
 .recent-active {
-	background: #1f140b;
-	border-color: #3a2a1a;
-	color: #ffe4a6;
+	background: #160f2b;
+	border-color: #2a1f4d;
+	color: #f0e6ff;
 }
 
 .side-bottom {
@@ -179,20 +179,20 @@
 }
 
 .account-box {
-	border-top: 1px solid #2a1c10;
+	border-top: 1px solid #1a1233;
 	padding-top: 14px;
 	display: flex;
 	align-items: center;
 	gap: 10px;
 	font-size: 12px;
-	color: #b8ac90;
+	color: #b9aee0;
 }
 
 .avatar {
 	width: 32px;
 	height: 32px;
 	border-radius: 50%;
-	background: #f54900;
+	background: #7c3aed;
 	color: #ffffff;
 	display: grid;
 	place-items: center;
@@ -209,8 +209,8 @@
 
 .topbar {
 	height: 64px;
-	background: #120a05;
-	border-bottom: 1px solid #3a2a1a;
+	background: #090614;
+	border-bottom: 1px solid #2a1f4d;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -218,7 +218,7 @@
 }
 
 .content-scroll {
-	background: #170d06;
+	background: #0c0818;
 	min-height: calc(100vh - 64px);
 	overflow-y: auto;
 }
@@ -243,12 +243,12 @@
 
 .studio-subtitle {
 	font-size: 15px;
-	color: #b8ac90;
+	color: #b9aee0;
 }
 
 .composer-box {
-	background: #1f140b;
-	border: 1px solid #3a2a1a;
+	background: #160f2b;
+	border: 1px solid #2a1f4d;
 	border-radius: 20px;
 	padding: 20px;
 	margin-bottom: 32px;
@@ -268,11 +268,11 @@
 }
 
 .composer-textarea::placeholder {
-	color: #8a7e6f;
+	color: #8a80b0;
 }
 
 .composer-toolbar {
-	border-top: 1px solid #2a1c10;
+	border-top: 1px solid #1a1233;
 	padding-top: 14px;
 	margin-top: 12px;
 	display: flex;
@@ -285,9 +285,9 @@
 .run-btn {
 	background: linear-gradient(
 		104.5deg,
-		#f3913e 2.86%,
-		#f54900 54.24%,
-		#e93e3a 95.32%
+		#a78bfa 2.86%,
+		#7c3aed 54.24%,
+		#e0457b 95.32%
 	);
 	color: #ffffff;
 	border: none;
@@ -298,7 +298,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	box-shadow: 0 4px 14px rgba(245, 73, 0, 0.4);
+	box-shadow: 0 4px 14px rgba(124, 58, 237, 0.45);
 	transition:
 		opacity 0.15s,
 		transform 0.15s;
@@ -306,25 +306,25 @@
 
 .run-btn:hover:not(:disabled) {
 	transform: translateY(-1px);
-	box-shadow: 0 6px 20px rgba(245, 73, 0, 0.6);
+	box-shadow: 0 6px 20px rgba(124, 58, 237, 0.65);
 }
 
 .token-cost-badge {
 	display: inline-flex;
 	align-items: center;
 	gap: 5px;
-	background: #2a1c10;
-	border: 1px solid #3a2a1a;
+	background: #1a1233;
+	border: 1px solid #2a1f4d;
 	padding: 4px 10px;
 	border-radius: 9999px;
 	font-size: 11px;
 	font-weight: 700;
-	color: #ffe4a6;
+	color: #f0e6ff;
 }
 
 .run-result-card {
-	background: #1f140b;
-	border: 1px solid #3a2a1a;
+	background: #160f2b;
+	border: 1px solid #2a1f4d;
 	border-radius: 16px;
 	padding: 24px;
 	margin-bottom: 20px;
@@ -338,9 +338,9 @@
 }
 
 .starter-chip {
-	background: #120a05;
-	border: 1px solid #3a2a1a;
-	color: #b8ac90;
+	background: #090614;
+	border: 1px solid #2a1f4d;
+	color: #b9aee0;
 	border-radius: 9999px;
 	padding: 6px 14px;
 	font-size: 12px;
@@ -350,20 +350,20 @@
 }
 
 .starter-chip:hover {
-	border-color: #f54900;
-	color: #ffe4a6;
+	border-color: #7c3aed;
+	color: #f0e6ff;
 }
 
 /* Dialogs are overlays, never a third flex column. */
 .shell .mobile-menu-button,.shell .mobile-close{display:none}
 .shell .overlay-mobile{display:none}
-.shell .modal-backdrop{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(7,4,2,.78);backdrop-filter:blur(6px);overflow-y:auto;overscroll-behavior:contain}
+.shell .modal-backdrop{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,2,12,.78);backdrop-filter:blur(6px);overflow-y:auto;overscroll-behavior:contain}
 .shell .studio-dialog{flex:none;max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;min-width:0}
 .shell .studio-dialog input{font-size:16px;min-height:48px}
 .shell .studio-dialog button[aria-label="Close modal"]{width:44px;height:44px;display:grid;place-items:center;top:10px;right:10px}
 .shell .composer-settings{flex-wrap:wrap;min-width:0}
-.shell .composer-settings select{appearance:none;background:#24160c;color:#ffe4a6;min-height:44px;padding:10px 30px 10px 12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23ffe4a6' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
-.shell :focus-visible{outline:2px solid #ffe4a6;outline-offset:3px}
+.shell .composer-settings select{appearance:none;background:#1a1233;color:#f0e6ff;min-height:44px;padding:10px 30px 10px 12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23f0e6ff' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.shell :focus-visible{outline:2px solid #f0e6ff;outline-offset:3px}
 .shell .run-result-card{overflow-wrap:anywhere}
 @media(max-width:767px){
  .shell{min-height:100dvh;width:100%;display:block}

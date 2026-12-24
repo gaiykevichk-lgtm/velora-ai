@@ -1,5 +1,7 @@
 # Velora AI → модель Vidorya: предварительная сверка
 
+> Исторический аудит (13.10.2026) исходного проекта Velora AI. Для BRENQ AI актуальны бренд `BRENQ AI`, домен `brenqai.com` и путь `/home/user/brenq-ai`; упоминания Velora здесь оставлены как история.
+
 Дата проверки: 13.10.2026. Статус: аудит, НЕ сдача реализации. Production не изменён. Локальные исходники не подтверждены как актуальная версия veloraai.pro.
 
 ## Согласованный brief
@@ -100,7 +102,7 @@ Email-подтверждение и почтовая доставка, ledger о
 ### Проверки этапа 1
 8 source contract tests прошли; Next.js production build прошёл. HTTP 200 для главной, services, pricing, about, contacts, faq, обеих canonical legal pages и studio. Старые legal routes redirect корректны. Preview dev server 5175 запускается без memory DB fallback. DATABASE_URL пуст: постоянная регистрация/генерация end-to-end не проверена. Screenshot tool и штатный CLI fallback не смогли подключиться к сервису capture: визуальная проверка не выполнена, Preview marker не предоставляется.
 
-После финальной сборки обнаружено пересечение dev/build output (.next), дающее MODULE_NOT_FOUND на главной. Dev server перезапущен с отдельным VELORA_DIST_DIR=.next-preview. Повторные HTTP проверки главной и всех целевых routes после перезапуска: 200. Capture повторно недоступен. Проверен отказ регистрации при пустом DATABASE_URL (configuration error, не mock) и отказ guest token POST (Sign in to continue). Npm download cache очищен.
+После финальной сборки обнаружено пересечение dev/build output (.next), дающее MODULE_NOT_FOUND на главной. Dev server перезапущен с отдельным BRENQ_DIST_DIR=.next-preview. Повторные HTTP проверки главной и всех целевых routes после перезапуска: 200. Capture повторно недоступен. Проверен отказ регистрации при пустом DATABASE_URL (configuration error, не mock) и отказ guest token POST (Sign in to continue). Npm download cache очищен.
 
 ## Мобильный ЛК — 13.10.2026
 Запрос: адаптировать существующий web /studio для мобильного экрана, не создавать отдельное приложение. Диагностика: studio.css не содержит mobile sidebar/modal правил; modal-backdrop вообще не определён, поэтому модалки участвуют в flex-разметке как третья колонка (видно на скриншоте). План: desktop overlay modal, mobile drawer + backdrop, компактная шапка, wrap настроек, 44px targets, поля 16px, scroll lock и Escape. Затронуты workspace.tsx, studio.css и contract tests. Backend и тарифы не меняются.

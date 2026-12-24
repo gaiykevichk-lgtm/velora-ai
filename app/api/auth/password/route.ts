@@ -44,8 +44,8 @@ export async function POST(req: NextRequest) {
 		try {
 			await sendPlainMail(
 				email,
-				"Reset your Velora password",
-				`We received a request to reset your Velora password.\n\nSet a new password (the link works once and expires in ${RESET_MINUTES} minutes):\n${link}\n\nIf you did not ask for this, ignore this message: your password stays unchanged.`,
+				"Reset your BRENQ password",
+				`We received a request to reset your BRENQ password.\n\nSet a new password (the link works once and expires in ${RESET_MINUTES} minutes):\n${link}\n\nIf you did not ask for this, ignore this message: your password stays unchanged.`,
 			);
 		} catch (e) {
 			console.error("[password-reset] mail failed:", (e as Error).message);

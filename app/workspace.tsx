@@ -23,7 +23,8 @@ import {
 	TOKENS_PER_EUR,
 } from "@/lib/commerce";
 import { presets } from "@/lib/presets";
-import { VeloraLogo } from "./logo";
+import { COMPANY } from "@/lib/company";
+import { BrenqLogo } from "./logo";
 
 type Mode = "text" | "image" | "video";
 type Account = {
@@ -159,13 +160,13 @@ function AmountPicker({
 				step={1}
 				value={shown}
 				onChange={(e) => set(e.target.value)}
-				className="w-full accent-[#f54900]"
+				className="w-full accent-[#7c3aed]"
 			/>
-			<div className="mt-1 flex justify-between text-[11px] text-[#8a7e6f]">
+			<div className="mt-1 flex justify-between text-[11px] text-[#8a80b0]">
 				<span>€{min}</span>
 				<span>€{max.toLocaleString("en-US")}</span>
 			</div>
-			<label className="mt-2 block text-xs text-[#b8ac90]" htmlFor={id}>
+			<label className="mt-2 block text-xs text-[#b9aee0]" htmlFor={id}>
 				Exact amount, €{min}–€{max.toLocaleString("en-US")}, step €1
 			</label>
 			<input
@@ -176,7 +177,7 @@ function AmountPicker({
 				placeholder={String(min)}
 				value={text}
 				onChange={(e) => set(e.target.value.replace(/\D/g, "").slice(0, 5))}
-				className="mt-1 w-28 bg-[#24160c] border border-[#3a2a1a] text-sm text-[#ffe4a6] rounded-lg px-2.5 py-2 outline-none"
+				className="mt-1 w-28 bg-[#1a1233] border border-[#2a1f4d] text-sm text-[#f0e6ff] rounded-lg px-2.5 py-2 outline-none"
 			/>
 		</div>
 	);
@@ -192,13 +193,13 @@ function BankField({
 }) {
 	return (
 		<label className="block">
-			<span className="text-[11px] uppercase text-[#8a7e6f] font-bold">
+			<span className="text-[11px] uppercase text-[#8a80b0] font-bold">
 				{label}
 			</span>
 			<input
 				value={value}
 				onChange={(e) => set(e.target.value)}
-				className="mt-1 w-full bg-[#24160c] border border-[#3a2a1a] text-xs text-[#ffe4a6] rounded-lg px-2.5 py-2 outline-none"
+				className="mt-1 w-full bg-[#1a1233] border border-[#2a1f4d] text-xs text-[#f0e6ff] rounded-lg px-2.5 py-2 outline-none"
 			/>
 		</label>
 	);
@@ -218,13 +219,13 @@ function BankOrderDetails({ id }: { id: string }) {
 			}
 		})();
 	}, [id]);
-	if (err) return <p className="mt-2 text-[#e93e3a]">{err}</p>;
+	if (err) return <p className="mt-2 text-[#e0457b]">{err}</p>;
 	if (!data) return <p className="mt-2">Loading order details…</p>;
 	const o = data.order;
 	const s = o.seller ?? {};
 	const b = o.buyer ?? {};
 	return (
-		<div className="mt-2 rounded-lg border border-[#3a2a1a] bg-black/30 p-3 text-xs leading-relaxed">
+		<div className="mt-2 rounded-lg border border-[#2a1f4d] bg-black/30 p-3 text-xs leading-relaxed">
 			<div>
 				Recipient: {s.legalName ?? "—"} · {s.bank ?? ""}
 				{s.country ? `, ${s.country}` : ""}
@@ -703,7 +704,7 @@ export function Workspace() {
 		setError("");
 		setOrderMsg("");
 		// Keep UUID across ambiguous timeouts/reloads and switching back to the same amount.
-		const key = `velora-checkout:${account.id}:eur${eurAmount}`;
+		const key = `brenq-checkout:${account.id}:eur${eurAmount}`;
 		try {
 			const requestId = sessionStorage.getItem(key) || crypto.randomUUID();
 			sessionStorage.setItem(key, requestId);
@@ -975,11 +976,11 @@ export function Workspace() {
 				className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}
 			>
 				<div className="side-top flex items-center justify-between">
-					<Link href="/" aria-label="Velora Home">
-						<VeloraLogo size={32} />
+					<Link href="/" aria-label="BRENQ AI Home">
+						<BrenqLogo size={32} />
 					</Link>
 					<button
-						className="mobile-close text-[#8a7e6f] hover:text-white"
+						className="mobile-close text-[#8a80b0] hover:text-white"
 						onClick={() => setMenuOpen(false)}
 						aria-label="Close menu"
 					>
@@ -998,7 +999,7 @@ export function Workspace() {
 						>
 							<item.icon size={18} strokeWidth={1.8} />
 							<span className="flex-1 text-left">{item.title}</span>
-							<span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#170d06] text-[#ffe4a6] border border-[#3a2a1a]">
+							<span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#0c0818] text-[#f0e6ff] border border-[#2a1f4d]">
 								{item.cost}T
 							</span>
 							{mode === item.key && <span className="nav-indicator ml-1" />}
@@ -1010,13 +1011,13 @@ export function Workspace() {
 
 				{/* Token balance card */}
 				<div className="token-balance-widget">
-					<div className="flex items-center justify-between text-xs text-[#8a7e6f] font-bold uppercase tracking-wider mb-1">
+					<div className="flex items-center justify-between text-xs text-[#8a80b0] font-bold uppercase tracking-wider mb-1">
 						<span>Token Balance</span>
-						<Coins size={14} className="text-[#ffe4a6]" />
+						<Coins size={14} className="text-[#f0e6ff]" />
 					</div>
 					<div className="token-count">
 						{account ? tokens.toLocaleString() : "0"}
-						<span className="text-xs text-[#8a7e6f] font-normal">tokens</span>
+						<span className="text-xs text-[#8a80b0] font-normal">tokens</span>
 					</div>
 					<button
 						className="token-topup-btn"
@@ -1030,7 +1031,7 @@ export function Workspace() {
 					<span>WORKSPACES</span>
 					<button
 						aria-label="New workspace"
-						className="text-[#ffe4a6] hover:text-white"
+						className="text-[#f0e6ff] hover:text-white"
 						onClick={() =>
 							account
 								? newSpace().catch((e) => setError(e.message))
@@ -1051,7 +1052,7 @@ export function Workspace() {
 									setActiveId(space.id);
 								}}
 							>
-								<span className="recent-icon text-[#f54900]">
+								<span className="recent-icon text-[#7c3aed]">
 									{space.mode === "text"
 										? "✦"
 										: space.mode === "image"
@@ -1062,7 +1063,7 @@ export function Workspace() {
 							</button>
 						))
 					) : (
-						<p className="text-xs text-[#8a7e6f] px-2 py-3 leading-relaxed">
+						<p className="text-xs text-[#8a80b0] px-2 py-3 leading-relaxed">
 							{account
 								? "No workspaces yet. Start with a prompt above!"
 								: "Sign in to save and resume your projects."}
@@ -1094,7 +1095,7 @@ export function Workspace() {
 							</div>
 							<button
 								onClick={signOut}
-								className="text-xs text-[#8a7e6f] hover:text-[#e93e3a] transition-colors"
+								className="text-xs text-[#8a80b0] hover:text-[#e0457b] transition-colors"
 							>
 								Exit
 							</button>
@@ -1105,7 +1106,7 @@ export function Workspace() {
 							onClick={() => { setAuthMode("login"); setAuthOpen(true); }}
 						>
 							<div className="flex items-center gap-2">
-								<span className="avatar bg-[#24160c] text-[#ffe4a6] border border-[#3a2a1a]">
+								<span className="avatar bg-[#1a1233] text-[#f0e6ff] border border-[#2a1f4d]">
 									G
 								</span>
 								<span className="text-xs font-semibold">
@@ -1131,7 +1132,7 @@ export function Workspace() {
 				<header className="topbar">
 					<div className="studio-breadcrumb flex items-center gap-4 text-xs">
 						<button
-							className="mobile-menu-button text-[#ffe4a6]"
+							className="mobile-menu-button text-[#f0e6ff]"
 							aria-expanded={menuOpen}
 							aria-controls="studio-navigation"
 							aria-label="Open menu"
@@ -1139,12 +1140,12 @@ export function Workspace() {
 						>
 							<Menu size={22} />
 						</button>
-						<Link href="/" className="text-[#8a7e6f] hover:text-[#ffe4a6]">
-							Velora
+						<Link href="/" className="text-[#8a80b0] hover:text-[#f0e6ff]">
+							BRENQ AI
 						</Link>
-						<span className="text-[#3a2a1a]">/</span>
+						<span className="text-[#2a1f4d]">/</span>
 						<span className="font-bold text-white">{current.title}</span>
-						<span className="text-[11px] px-2 py-0.5 rounded-full bg-[#24160c] text-[#ffe4a6] border border-[#3a2a1a]">
+						<span className="text-[11px] px-2 py-0.5 rounded-full bg-[#1a1233] text-[#f0e6ff] border border-[#2a1f4d]">
 							Cost: {current.cost} tokens
 						</span>
 					</div>
@@ -1152,21 +1153,21 @@ export function Workspace() {
 					<div className="studio-account-actions flex items-center gap-4">
 						<button
 							onClick={() => (account ? setTopupOpen(true) : setAuthOpen(true))}
-							className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#24160c] border border-[#3a2a1a] text-xs font-semibold text-[#ffe4a6] hover:border-[#f54900] transition-colors"
+							className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1a1233] border border-[#2a1f4d] text-xs font-semibold text-[#f0e6ff] hover:border-[#7c3aed] transition-colors"
 						>
-							<Coins size={14} className="text-[#f54900]" />
+							<Coins size={14} className="text-[#7c3aed]" />
 							<span>{tokens.toLocaleString()} Tokens{reserved > 0 ? ` · ${reserved.toLocaleString()} reserved` : ""}</span>
 							<Plus size={12} className="opacity-70" />
 						</button>
 
 						{account ? (
-							<div className="text-xs text-[#8a7e6f] hidden sm:block">
+							<div className="text-xs text-[#8a80b0] hidden sm:block">
 								{account.email}
 							</div>
 						) : (
 							<button
 								onClick={() => { setAuthMode("login"); setAuthOpen(true); }}
-								className="text-xs font-bold text-[#ffe4a6] hover:text-white flex items-center gap-1"
+								className="text-xs font-bold text-[#f0e6ff] hover:text-white flex items-center gap-1"
 							>
 								Sign In <ArrowUpRight size={13} />
 							</button>
@@ -1178,7 +1179,7 @@ export function Workspace() {
 					<div className="content-wrap">
 						{/* Title block */}
 						<div className="studio-title-block">
-							<div className="text-[11px] font-extrabold uppercase tracking-widest text-[#f54900] flex items-center gap-2 mb-2">
+							<div className="text-[11px] font-extrabold uppercase tracking-widest text-[#7c3aed] flex items-center gap-2 mb-2">
 								<span>ENGINE / {current.key.toUpperCase()}</span>
 								<span>·</span>
 								<span>DEDUCTION: {current.cost} TOKENS</span>
@@ -1195,7 +1196,7 @@ export function Workspace() {
 
 						{/* Error notice */}
 						{error && (
-							<div className="mb-6 p-4 rounded-xl bg-[#2b0f0b] border border-[#e93e3a] text-sm text-[#ff9988] flex items-center justify-between">
+							<div className="mb-6 p-4 rounded-xl bg-[#2b0f0b] border border-[#e0457b] text-sm text-[#ff9988] flex items-center justify-between">
 								<span>{error}</span>
 								<button onClick={() => setError("")} aria-label="Dismiss error">
 									<X size={16} />
@@ -1226,7 +1227,7 @@ export function Workspace() {
 							/>
 
 							{reference && (
-								<div className="inline-flex items-center gap-2 bg-[#2a1c10] border border-[#3a2a1a] text-xs text-[#ffe4a6] px-3 py-1.5 rounded-lg mb-3">
+								<div className="inline-flex items-center gap-2 bg-[#1a1233] border border-[#2a1f4d] text-xs text-[#f0e6ff] px-3 py-1.5 rounded-lg mb-3">
 									<Paperclip size={13} />
 									<span>Reference image attached</span>
 									<button
@@ -1241,7 +1242,7 @@ export function Workspace() {
 
 							<div className="composer-toolbar">
 								<div className="composer-settings flex items-center gap-3">
-									<label className="flex items-center gap-1.5 text-xs text-[#b8ac90] hover:text-[#ffe4a6] cursor-pointer bg-[#24160c] px-3 py-1.5 rounded-lg border border-[#3a2a1a]">
+									<label className="flex items-center gap-1.5 text-xs text-[#b9aee0] hover:text-[#f0e6ff] cursor-pointer bg-[#1a1233] px-3 py-1.5 rounded-lg border border-[#2a1f4d]">
 										<Paperclip size={13} />
 										<span>Reference</span>
 										<input
@@ -1254,7 +1255,7 @@ export function Workspace() {
 
 									{mode !== "text" && (
 										<select
-											className="bg-[#24160c] border border-[#3a2a1a] text-xs text-[#ffe4a6] rounded-lg px-2.5 py-1.5 outline-none"
+											className="bg-[#1a1233] border border-[#2a1f4d] text-xs text-[#f0e6ff] rounded-lg px-2.5 py-1.5 outline-none"
 											aria-label="Aspect ratio"
 											value={aspectRatio}
 											onChange={(e) => setAspectRatio(e.target.value)}
@@ -1267,7 +1268,7 @@ export function Workspace() {
 
 									{mode === "video" && (
 										<select
-											className="bg-[#24160c] border border-[#3a2a1a] text-xs text-[#ffe4a6] rounded-lg px-2.5 py-1.5 outline-none"
+											className="bg-[#1a1233] border border-[#2a1f4d] text-xs text-[#f0e6ff] rounded-lg px-2.5 py-1.5 outline-none"
 											aria-label="Video duration"
 											value={duration}
 											onChange={(e) => setDuration(Number(e.target.value))}
@@ -1280,7 +1281,7 @@ export function Workspace() {
 
 								<div className="composer-actions flex items-center gap-3">
 									<span className="token-cost-badge">
-										<Coins size={12} className="text-[#f54900]" />
+										<Coins size={12} className="text-[#7c3aed]" />
 										<span>Cost: {current.cost} tokens</span>
 									</span>
 
@@ -1301,14 +1302,14 @@ export function Workspace() {
 							</div>
 						</form>
 
-						<p className="text-xs text-[#b8ac90] p-4">
+						<p className="text-xs text-[#b9aee0] p-4">
 							Costs are charged per completed run: 5 tokens for text, 25 per
 							image, 100 per video. Generated files stay in your account. A
 							confirmed email address is required to generate.
 						</p>
 						{/* Prompt starters */}
 						<div className="mb-10">
-							<div className="text-xs font-bold uppercase tracking-wider text-[#8a7e6f] mb-3">
+							<div className="text-xs font-bold uppercase tracking-wider text-[#8a80b0] mb-3">
 								Prompt Starters
 							</div>
 							<div className="starter-chips">
@@ -1327,12 +1328,12 @@ export function Workspace() {
 						</div>
 
 						{/* Generation history / results */}
-						{historyLoading && <p role="status" className="mb-4 text-sm text-[#d0c6b4]">Loading project history…</p>}
+						{historyLoading && <p role="status" className="mb-4 text-sm text-[#b9aee0]">Loading project history…</p>}
 						{runs.length > 0 && (
 							<div className="mb-12">
 								<h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
 									<span>Creations in this Workspace</span>
-									<span className="text-xs font-normal text-[#8a7e6f]">
+									<span className="text-xs font-normal text-[#8a80b0]">
 										({runs.length})
 									</span>
 								</h2>
@@ -1340,13 +1341,13 @@ export function Workspace() {
 								<div className="flex flex-col gap-4">
 									{runs.map((run) => (
 										<div className="run-result-card" key={run.id}>
-											<div className="flex items-center justify-between text-xs text-[#8a7e6f] mb-2 pb-2 border-b border-[#2a1c10]">
-												<span className="font-semibold text-[#ffe4a6] uppercase tracking-wider">
+											<div className="flex items-center justify-between text-xs text-[#8a80b0] mb-2 pb-2 border-b border-[#1a1233]">
+												<span className="font-semibold text-[#f0e6ff] uppercase tracking-wider">
 													{run.mode} generation
 												</span>
 												<div className="flex items-center gap-3">
 													{run.tokens_spent && run.status === "completed" && (
-														<span className="text-[#f3913e] font-bold">
+														<span className="text-[#a78bfa] font-bold">
 															-{run.tokens_spent} tokens
 														</span>
 													)}
@@ -1369,8 +1370,8 @@ export function Workspace() {
 											</p>
 
 											{ACTIVE.includes(run.status) ? (
-												<div className="p-4 rounded-lg bg-[#24160c] border border-[#3a2a1a] text-xs text-[#ffe4a6] flex items-center gap-3">
-													<div className="w-4 h-4 rounded-full border-2 border-[#f54900] border-t-transparent animate-spin" />
+												<div className="p-4 rounded-lg bg-[#1a1233] border border-[#2a1f4d] text-xs text-[#f0e6ff] flex items-center gap-3">
+													<div className="w-4 h-4 rounded-full border-2 border-[#7c3aed] border-t-transparent animate-spin" />
 													<span>
 														{run.status === "processing" ? "Your video is being generated." : "Your video is in the queue."} This page updates by itself, and the server keeps working even if you close it.
 													</span>
@@ -1380,7 +1381,7 @@ export function Workspace() {
 													{run.error || "Generation could not be completed."}
 												</div>
 											) : run.mode === "text" ? (
-												<div className="text-sm text-[#d0c6b4] whitespace-pre-wrap leading-relaxed bg-[#120a05] p-4 rounded-xl border border-[#2a1c10]">
+												<div className="text-sm text-[#b9aee0] whitespace-pre-wrap leading-relaxed bg-[#090614] p-4 rounded-xl border border-[#1a1233]">
 													{run.result}
 												</div>
 											) : run.result?.startsWith("https://") ||
@@ -1391,23 +1392,23 @@ export function Workspace() {
 													<img
 														src={run.result}
 														alt={run.prompt}
-														className="rounded-xl border border-[#3a2a1a] max-h-[500px] w-auto object-contain"
+														className="rounded-xl border border-[#2a1f4d] max-h-[500px] w-auto object-contain"
 													/>
 												) : (
 													<video
 														src={run.result}
 														controls
-														className="rounded-xl border border-[#3a2a1a] max-h-[500px] w-full"
+														className="rounded-xl border border-[#2a1f4d] max-h-[500px] w-full"
 													/>
 												)
 											) : (
-												<p className="text-xs text-[#8a7e6f]">Result ready.</p>
+												<p className="text-xs text-[#8a80b0]">Result ready.</p>
 											)}
 											{run.status === "completed" && run.mode !== "text" && run.result?.startsWith("/api/media") && (
 												<a
 													href={`${run.result}&download=1`}
 													download
-													className="inline-block mt-3 text-xs font-bold text-[#ffe4a6] hover:text-white underline"
+													className="inline-block mt-3 text-xs font-bold text-[#f0e6ff] hover:text-white underline"
 												>
 													Download {run.mode === "video" ? "video" : "image"}
 												</a>
@@ -1437,10 +1438,10 @@ export function Workspace() {
 						aria-modal="true"
 						aria-label="Token packages"
 						tabIndex={-1}
-						className="studio-dialog bg-[#1f140b] border border-[#3a2a1a] rounded-2xl max-w-lg w-full p-8 relative shadow-2xl"
+						className="studio-dialog bg-[#160f2b] border border-[#2a1f4d] rounded-2xl max-w-lg w-full p-8 relative shadow-2xl"
 					>
 						<button
-							className="absolute top-5 right-5 text-[#8a7e6f] hover:text-white"
+							className="absolute top-5 right-5 text-[#8a80b0] hover:text-white"
 							onClick={() => setTopupOpen(false)}
 							aria-label="Close modal"
 						>
@@ -1448,16 +1449,16 @@ export function Workspace() {
 						</button>
 
 						<div className="flex items-center gap-3 mb-4">
-							<div className="w-10 h-10 rounded-xl bg-[#2a1c10] border border-[#3a2a1a] text-[#f54900] grid place-items-center">
+							<div className="w-10 h-10 rounded-xl bg-[#1a1233] border border-[#2a1f4d] text-[#7c3aed] grid place-items-center">
 								<Coins size={22} />
 							</div>
 							<div>
 								<h3 className="text-xl font-bold text-white">
 									Top Up Token Balance
 								</h3>
-								<p className="text-xs text-[#8a7e6f]">
+								<p className="text-xs text-[#8a80b0]">
 									Current balance:{" "}
-									<span className="text-[#ffe4a6] font-bold">
+									<span className="text-[#f0e6ff] font-bold">
 										{tokens.toLocaleString()} tokens
 									</span>
 								</p>
@@ -1470,7 +1471,7 @@ export function Workspace() {
 							</div>
 						)}
 
-						<p className="text-sm text-[#b8ac90] mb-6 leading-relaxed">
+						<p className="text-sm text-[#b9aee0] mb-6 leading-relaxed">
 							<BankTermsLine />
 						</p>
 
@@ -1479,8 +1480,8 @@ export function Workspace() {
 								{orderMsg}
 							</div>
 						)}
-						<div className="mb-6 rounded-xl border border-[#3a2a1a] bg-[#120a05] p-4">
-							<div className="text-xs text-[#8a7e6f] font-bold uppercase">
+						<div className="mb-6 rounded-xl border border-[#2a1f4d] bg-[#090614] p-4">
+							<div className="text-xs text-[#8a80b0] font-bold uppercase">
 								Card payment (€{CARD_MIN_EUR}–€{CARD_MAX_EUR.toLocaleString("en-US")})
 							</div>
 							<div className="mt-3 flex gap-2 text-xs">
@@ -1489,7 +1490,7 @@ export function Workspace() {
 										key={id}
 										type="button"
 										onClick={() => setCardText(String(p.priceEur))}
-										className={`rounded-full px-3 py-1.5 border ${cardText === String(p.priceEur) ? "border-[#f54900] text-white" : "border-[#3a2a1a] text-[#8a7e6f]"}`}
+										className={`rounded-full px-3 py-1.5 border ${cardText === String(p.priceEur) ? "border-[#7c3aed] text-white" : "border-[#2a1f4d] text-[#8a80b0]"}`}
 									>
 										€{p.priceEur} · {p.tokens.toLocaleString("en-US")} tokens
 									</button>
@@ -1499,7 +1500,7 @@ export function Workspace() {
 								<span className="text-2xl font-black text-white">
 									€{Number(cardText) || 0}
 								</span>
-								<span className="text-sm font-bold text-[#f3913e]">
+								<span className="text-sm font-bold text-[#a78bfa]">
 									{((Number(cardText) || 0) * TOKENS_PER_EUR).toLocaleString("en-US")} tokens
 								</span>
 							</div>
@@ -1524,7 +1525,7 @@ export function Workspace() {
 												: "Card payments are temporarily unavailable"
 								}
 								onClick={() => void checkout()}
-								className="mt-4 w-full rounded-xl bg-[#f54900] px-4 py-3 text-sm font-bold text-white disabled:opacity-60"
+								className="mt-4 w-full rounded-xl bg-[#7c3aed] px-4 py-3 text-sm font-bold text-white disabled:opacity-60"
 							>
 								{!account
 									? "Sign in to pay by card"
@@ -1537,20 +1538,20 @@ export function Workspace() {
 						</div>
 
 						{!account && (
-							<p className="text-sm text-[#ffe4a6]">
+							<p className="text-sm text-[#f0e6ff]">
 								Sign in or create an account to pay by card. You can also order
 								by bank transfer below — the same tokens either way.
 							</p>
 						)}
 						{account && paymentsLoaded && !onlineEnabled && (
-							<p className="text-sm text-[#ffe4a6]">
+							<p className="text-sm text-[#f0e6ff]">
 								Card payments are temporarily unavailable. No charge has been
 								made — use the bank transfer order below.
 							</p>
 						)}
 						{account && lots.length > 0 && (
-							<div className="mt-4 rounded-xl border border-[#3a2a1a] bg-[#120a05] p-4 text-xs text-[#d0c6b4]">
-								<div className="font-bold uppercase text-[#8a7e6f]">Token expiry by purchase</div>
+							<div className="mt-4 rounded-xl border border-[#2a1f4d] bg-[#090614] p-4 text-xs text-[#b9aee0]">
+								<div className="font-bold uppercase text-[#8a80b0]">Token expiry by purchase</div>
 								{lots.map((l, i) => (
 									<div key={i} className="mt-1">
 										{Number(l.remaining).toLocaleString("en-US")} tokens ({l.source.replace(/ [0-9a-f-]{36}$/, "")}) valid until {new Date(l.expires_at).toLocaleDateString("en-GB")}
@@ -1559,15 +1560,15 @@ export function Workspace() {
 							</div>
 						)}
 						{account && (
-							<div className="mt-4 rounded-xl border border-[#3a2a1a] bg-[#120a05] p-4 text-xs text-[#d0c6b4]">
-								<div className="font-bold uppercase text-[#8a7e6f]">Payment history</div>
+							<div className="mt-4 rounded-xl border border-[#2a1f4d] bg-[#090614] p-4 text-xs text-[#b9aee0]">
+								<div className="font-bold uppercase text-[#8a80b0]">Payment history</div>
 								{paymentOrders.length + bankOrders.length === 0 ? (
 									<p className="mt-2">No payments yet.</p>
 								) : (
 									<div className="mt-2 overflow-x-auto">
 										<table className="w-full text-left">
 											<thead>
-												<tr className="text-[#8a7e6f]">
+												<tr className="text-[#8a80b0]">
 													<th className="pr-3">Date</th>
 													<th className="pr-3">Order / invoice</th>
 													<th className="pr-3">Amount</th>
@@ -1584,7 +1585,7 @@ export function Workspace() {
 												]
 													.sort((a, b) => +new Date(b.date) - +new Date(a.date))
 													.map((r) => (
-														<tr key={r.key} className="border-t border-[#2a1c10]">
+														<tr key={r.key} className="border-t border-[#1a1233]">
 															<td className="pr-3 py-1">{r.date ? new Date(r.date).toLocaleDateString("en-GB") : "—"}</td>
 															<td className="pr-3">{r.ref}</td>
 															<td className="pr-3">€{r.eur} EUR</td>
@@ -1600,7 +1601,7 @@ export function Workspace() {
 								)}
 							</div>
 						)}
-						<div className="mt-4 text-sm text-[#b8ac90]">
+						<div className="mt-4 text-sm text-[#b9aee0]">
 							<p>Online payment orders</p>
 							{paymentOrders.length === 0 && (
 								<p className="text-xs">No online orders yet.</p>
@@ -1608,7 +1609,7 @@ export function Workspace() {
 							{paymentOrders.map((o) => (
 								<div
 									key={o.id}
-									className="mt-2 rounded-lg border border-[#3a2a1a] p-3"
+									className="mt-2 rounded-lg border border-[#2a1f4d] p-3"
 								>
 									€{o.eur_amount} · {o.tokens.toLocaleString("en-US")} tokens ·{" "}
 									{({ creating: "Preparing", pending: "Awaiting payment", processing: "Payment processing", credited: "Paid", expired: "Expired", review: "Under review" } as Record<string, string>)[o.status] ?? o.status}
@@ -1635,7 +1636,7 @@ export function Workspace() {
 											onClick={() => {
 												for (const key of Object.keys(sessionStorage)) {
 													if (
-														key.startsWith(`velora-checkout:${account?.id}:`) &&
+														key.startsWith(`brenq-checkout:${account?.id}:`) &&
 														sessionStorage.getItem(key) === o.id
 													)
 														sessionStorage.removeItem(key);
@@ -1659,15 +1660,15 @@ export function Workspace() {
 								</p>
 							)}
 						</div>
-						<div className="mt-6 rounded-xl border border-[#3a2a1a] bg-[#120a05] p-4">
-							<div className="text-xs text-[#8a7e6f] font-bold uppercase">
+						<div className="mt-6 rounded-xl border border-[#2a1f4d] bg-[#090614] p-4">
+							<div className="text-xs text-[#8a80b0] font-bold uppercase">
 								Bank transfer (€2–€2,500)
 							</div>
 							<div className="mt-2 flex items-baseline justify-between gap-3">
 								<span className="text-2xl font-black text-white">
 									€{Number(bankText) || 0}
 								</span>
-								<span className="text-sm font-bold text-[#f3913e]">
+								<span className="text-sm font-bold text-[#a78bfa]">
 									{((Number(bankText) || 0) * TOKENS_PER_EUR).toLocaleString("en-US")} tokens
 								</span>
 							</div>
@@ -1684,7 +1685,7 @@ export function Workspace() {
 										key={k}
 										type="button"
 										onClick={() => setBankKind(k)}
-										className={`rounded-full px-3 py-1.5 border ${bankKind === k ? "border-[#f54900] text-white" : "border-[#3a2a1a] text-[#8a7e6f]"}`}
+										className={`rounded-full px-3 py-1.5 border ${bankKind === k ? "border-[#7c3aed] text-white" : "border-[#2a1f4d] text-[#8a80b0]"}`}
 									>
 										{k === "person" ? "Individual" : "Company"}
 									</button>
@@ -1732,7 +1733,7 @@ export function Workspace() {
 									</>
 								)}
 							</div>
-							<label className="mt-3 flex items-start gap-2 text-xs text-[#b8ac90]">
+							<label className="mt-3 flex items-start gap-2 text-xs text-[#b9aee0]">
 								<input
 									type="checkbox"
 									checked={bankAccepted}
@@ -1757,12 +1758,12 @@ export function Workspace() {
 								</p>
 							)}
 							{error && (
-								<p className="mt-3 rounded-lg border border-[#e93e3a] bg-[#2b0f0b] p-3 text-xs text-[#ff9988]">
+								<p className="mt-3 rounded-lg border border-[#e0457b] bg-[#2b0f0b] p-3 text-xs text-[#ff9988]">
 									{error}
 								</p>
 							)}
 							{!bankConfigured && (
-								<p className="mt-3 rounded-lg border border-[#3a2a1a] bg-[#1f140b] p-3 text-xs text-[#ffe4a6]">
+								<p className="mt-3 rounded-lg border border-[#2a1f4d] bg-[#160f2b] p-3 text-xs text-[#f0e6ff]">
 									Bank transfer orders are not open yet. No payment has been
 									requested — contact support if you need tokens now.
 								</p>
@@ -1771,7 +1772,7 @@ export function Workspace() {
 								type="button"
 								disabled={busy || !bankAccepted || !bankConfigured}
 								onClick={() => void createBankOrder()}
-								className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#f3913e] to-[#f54900] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60"
+								className="mt-3 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#a78bfa] to-[#7c3aed] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60"
 							>
 								Confirm order and get details
 							</button>
@@ -1806,11 +1807,11 @@ export function Workspace() {
 									) : null}
 								</div>
 							) : null}
-							<div className="mt-3 text-xs text-[#8a7e6f]">
+							<div className="mt-3 text-xs text-[#8a80b0]">
 								My transfer orders
 							</div>
 							{bankOrders.length === 0 ? (
-								<p className="text-xs text-[#8a7e6f]">
+								<p className="text-xs text-[#8a80b0]">
 									No transfer orders yet.
 								</p>
 							) : (
@@ -1818,7 +1819,7 @@ export function Workspace() {
 									{bankOrders.map((o: any) => (
 										<li
 											key={o.id}
-											className="rounded-lg border border-[#2a1c10] p-2 text-xs"
+											className="rounded-lg border border-[#1a1233] p-2 text-xs"
 										>
 											<span className="font-bold text-white">
 												{o.public_number}
@@ -1837,7 +1838,7 @@ export function Workspace() {
 								</ul>
 							)}
 						</div>
-						<p className="text-xs text-[#b8ac90]">
+						<p className="text-xs text-[#b9aee0]">
 							Card payments are processed by Infini; the methods offered depend
 							on the merchant account. Online orders are credited only after
 							server-side verification of the payment, never on return from
@@ -1845,7 +1846,7 @@ export function Workspace() {
 							confirms the receipt. Tokens are valid for 12 months from the
 							credit date and cannot be transferred or withdrawn.
 						</p>
-						<p className="text-xs text-[#b8ac90] mt-3">
+						<p className="text-xs text-[#b9aee0] mt-3">
 							<Link href="/terms-and-conditions">Terms and Conditions</Link> ·{" "}
 							<Link href="/privacy-policy">Privacy Policy</Link>
 						</p>
@@ -1869,22 +1870,22 @@ export function Workspace() {
 						aria-modal="true"
 						aria-label="Account access"
 						tabIndex={-1}
-						className="studio-dialog bg-[#1f140b] border border-[#3a2a1a] rounded-2xl max-w-md w-full p-8 relative shadow-2xl"
+						className="studio-dialog bg-[#160f2b] border border-[#2a1f4d] rounded-2xl max-w-md w-full p-8 relative shadow-2xl"
 					>
 						<button
-							className="absolute top-5 right-5 text-[#8a7e6f] hover:text-white"
+							className="absolute top-5 right-5 text-[#8a80b0] hover:text-white"
 							onClick={() => setAuthOpen(false)}
 							aria-label="Close modal"
 						>
 							<X size={20} />
 						</button>
 
-						<VeloraLogo size={36} />
+						<BrenqLogo size={36} />
 
 						<h3 className="text-2xl font-black text-white mt-4 mb-1">
 							{authMode === "register" ? "Create your account" : authMode === "forgot" ? "Reset your password" : "Welcome back"}
 						</h3>
-						<p className="text-xs text-[#b8ac90] mb-6">
+						<p className="text-xs text-[#b9aee0] mb-6">
 							{authMode === "register"
 								? "Create an account to access automated AI generation. No free signup tokens are issued."
 								: authMode === "forgot"
@@ -1893,7 +1894,7 @@ export function Workspace() {
 						</p>
 
 						{error && (
-							<div className="mb-4 p-3 rounded-lg bg-[#2b0f0b] border border-[#e93e3a] text-xs text-[#ff9988]">
+							<div className="mb-4 p-3 rounded-lg bg-[#2b0f0b] border border-[#e0457b] text-xs text-[#ff9988]">
 								{error}
 							</div>
 						)}
@@ -1906,7 +1907,7 @@ export function Workspace() {
 
 						<form onSubmit={authenticate} className="flex flex-col gap-4">
 							<div>
-								<label className="text-xs font-bold uppercase text-[#8a7e6f] block mb-1">
+								<label className="text-xs font-bold uppercase text-[#8a80b0] block mb-1">
 									Email Address
 								</label>
 								<input
@@ -1918,12 +1919,12 @@ export function Workspace() {
 									value={email}
 									onChange={(e) => setEmail(e.target.value)}
 									placeholder="creator@example.com"
-									className="w-full bg-[#120a05] border border-[#3a2a1a] rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-[#f54900]"
+									className="w-full bg-[#090614] border border-[#2a1f4d] rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-[#7c3aed]"
 								/>
 							</div>
 
 							{authMode !== "forgot" && (<div>
-								<label className="text-xs font-bold uppercase text-[#8a7e6f] block mb-1">
+								<label className="text-xs font-bold uppercase text-[#8a80b0] block mb-1">
 									Password (min. 10 characters)
 								</label>
 								<input
@@ -1939,12 +1940,12 @@ export function Workspace() {
 									value={password}
 									onChange={(e) => setPassword(e.target.value)}
 									placeholder="••••••••••••"
-									className="w-full bg-[#120a05] border border-[#3a2a1a] rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-[#f54900]"
+									className="w-full bg-[#090614] border border-[#2a1f4d] rounded-xl px-4 py-2.5 text-sm text-white outline-none focus:border-[#7c3aed]"
 								/>
 								{authMode === "login" && (
 									<button
 										type="button"
-										className="mt-2 text-xs text-[#ffe4a6] hover:underline"
+										className="mt-2 text-xs text-[#f0e6ff] hover:underline"
 										onClick={() => { setAuthMode("forgot"); setError(""); setVerifyNotice(""); }}
 									>
 										Forgot password?
@@ -1952,11 +1953,11 @@ export function Workspace() {
 								)}
 							</div>)}
 							{authMode === "register" && (
-								<div className="flex flex-col gap-2 text-xs text-[#b8ac90]">
+								<div className="flex flex-col gap-2 text-xs text-[#b9aee0]">
 									<label className="flex items-start gap-2">
 										<input type="checkbox" required checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} />
 										<span>
-											I accept the <a href="/terms-and-conditions" target="_blank" rel="noreferrer" className="underline text-[#ffe4a6]">Terms</a> and the <a href="/privacy-policy" target="_blank" rel="noreferrer" className="underline text-[#ffe4a6]">Privacy Policy</a>.
+											I accept the <a href="/terms-and-conditions" target="_blank" rel="noreferrer" className="underline text-[#f0e6ff]">Terms</a> and the <a href="/privacy-policy" target="_blank" rel="noreferrer" className="underline text-[#f0e6ff]">Privacy Policy</a>.
 										</span>
 									</label>
 									<label className="flex items-start gap-2">
@@ -1981,24 +1982,24 @@ export function Workspace() {
 							</button>
 						</form>
 
-						{authMode !== "forgot" && <div className="mt-4 text-center text-xs text-[#8a7e6f]">
+						{authMode !== "forgot" && <div className="mt-4 text-center text-xs text-[#8a80b0]">
 							Didn\u2019t get the confirmation email?{" "}
 							<button
 								type="button"
 								disabled={resendBusy || !email}
-								className="text-[#ffe4a6] font-bold hover:underline disabled:opacity-60"
+								className="text-[#f0e6ff] font-bold hover:underline disabled:opacity-60"
 								onClick={() => void resendVerification()}
 							>
 								{resendBusy ? "Sending\u2026" : "Resend confirmation link"}
 							</button>
 						</div>}
 
-						<div className="mt-4 text-center text-xs text-[#8a7e6f]">
+						<div className="mt-4 text-center text-xs text-[#8a80b0]">
 							{authMode === "register" ? (
 								<>
 									Already have an account?{" "}
 									<button
-										className="text-[#ffe4a6] font-bold hover:underline"
+										className="text-[#f0e6ff] font-bold hover:underline"
 										onClick={() => {
 											setAuthMode("login");
 											setError("");
@@ -2009,14 +2010,14 @@ export function Workspace() {
 									</button>
 								</>
 							) : authMode === "forgot" ? (
-								<button className="text-[#ffe4a6] font-bold hover:underline" onClick={() => { setAuthMode("login"); setError(""); setVerifyNotice(""); }}>
+								<button className="text-[#f0e6ff] font-bold hover:underline" onClick={() => { setAuthMode("login"); setError(""); setVerifyNotice(""); }}>
 									Back to sign in
 								</button>
 							) : (
 								<>
 									Need an account?{" "}
 									<button
-										className="text-[#ffe4a6] font-bold hover:underline"
+										className="text-[#f0e6ff] font-bold hover:underline"
 										onClick={() => {
 											setAuthMode("register");
 											setError("");

@@ -82,7 +82,7 @@ export async function GET(req: NextRequest) {
 				`Seller registration: ${COMPANY.registration}`,
 				`Buyer: ${buyerName}, ${b.country}`,
 				`Buyer email: ${row.email}`,
-				`Item: Prepaid Velora AI tokens (usage units for AI generation)`,
+				`Item: Prepaid BRENQ AI tokens (usage units for AI generation)`,
 				`Quantity: ${shownTokens.toLocaleString("en-US")} tokens   Amount: ${shownAmount.toFixed(2)} EUR`,
 				`Payment method: Bank transfer`,
 				...(paid

@@ -6,9 +6,9 @@ import "./editorial.css";
 import "./reference.css";
 
 export const metadata: Metadata = {
-	title: "Velora AI — Automated AI Video & Image Generation",
+	title: "BRENQ AI — Automated AI Video & Image Generation",
 	description:
-		"Automated AI video and image generation by Velora AI. Prepaid EUR tokens, no monthly subscription.",
+		"Automated AI video and image generation by BRENQ AI. Prepaid EUR tokens, no monthly subscription.",
 };
 
 export default function RootLayout({
@@ -16,7 +16,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
 	return (
 		<html lang="en">
-			<body className="bg-[#170d06] text-white min-h-screen">{children}</body>
+			<body className="bg-[#0c0818] text-white min-h-screen">{children}</body>
 		</html>
 	);
 }

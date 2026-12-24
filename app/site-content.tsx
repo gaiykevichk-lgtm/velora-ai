@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { VeloraLogo } from "./logo";
+import { BrenqLogo } from "./logo";
 import {
 	ContactForm,
 	CookiePreferences,
@@ -52,7 +52,7 @@ export const serviceCategories = [
 
 export const faq = [
 	[
-		"How does Velora AI token-based pricing work?",
+		`How does ${COMPANY.platformName} token-based pricing work?`,
 		"Buy prepaid tokens and spend them only on generation you start. The cost is shown before every run: 5 tokens for a text request, 25 for an image, 100 for a video. You can top up by card through Infini checkout or by bank transfer.",
 	],
 	[
@@ -65,7 +65,7 @@ export const faq = [
 	],
 	[
 		"How fast are tokens credited?",
-		"Card payments are credited automatically once Infini confirms the payment on the server. Bank transfers are credited after Omnix21 confirms the money has arrived — within 2 business days of receipt.",
+		`Card payments are credited automatically once Infini confirms the payment on the server. Bank transfers are credited after ${COMPANY.name} confirms the money has arrived — within 2 business days of receipt.`,
 	],
 	[
 		"Do tokens expire?",
@@ -77,7 +77,7 @@ export const faq = [
 	],
 	[
 		"Are tokens transferable between accounts?",
-		"No. Tokens are for use inside Velora AI only. They cannot be transferred, sold, exchanged for money or withdrawn. Statutory refunds are not excluded.",
+		`No. Tokens are for use inside ${COMPANY.platformName} only. They cannot be transferred, sold, exchanged for money or withdrawn. Statutory refunds are not excluded.`,
 	],
 	[
 		"Why do I need to confirm my email?",
@@ -88,7 +88,7 @@ export const faq = [
 const terms = [
 	[
 		"1. Operator and scope",
-		`Velora AI at veloraai.pro is operated by ${COMPANY.name}, registered in France under number ${COMPANY.registration}, with registered address at ${COMPANY.address}. Phone: ${COMPANY.phone}. Email: ${COMPANY.email}. These terms govern the self-service platform: automated AI generation, not commissioned production, manual editing or creative review. Orders are concluded in English; support is available at the contacts above.`,
+		`${COMPANY.platformName} at ${COMPANY.platformUrl} is operated by ${COMPANY.name}, registered in France under number ${COMPANY.registration}, with registered address at ${COMPANY.address}. Phone: ${COMPANY.phone}. Email: ${COMPANY.email}. These terms govern the self-service platform: automated AI generation, not commissioned production, manual editing or creative review. Orders are concluded in English; support is available at the contacts above.`,
 	],
 	[
 		"2. Account and email verification",
@@ -108,7 +108,7 @@ const terms = [
 	],
 	[
 		"6. Payment, invoicing and delivery",
-		"Two payment methods are available in your account. Card checkout is processed by Infini: tokens are credited automatically only after the payment is verified server-side, never on the basis of returning from the checkout page. Bank transfer orders are issued as a numbered invoice with the seller's IBAN, BIC and an individual payment reference; tokens are credited once Omnix21 confirms the receipt, within 2 business days after the money arrives. The invoice and the payment receipt are available from the order in your account.",
+		`Two payment methods are available in your account. Card checkout is processed by Infini: tokens are credited automatically only after the payment is verified server-side, never on the basis of returning from the checkout page. Bank transfer orders are issued as a numbered invoice with the seller's IBAN, BIC and an individual payment reference; tokens are credited once ${COMPANY.name} confirms the receipt, within 2 business days after the money arrives. The invoice and the payment receipt are available from the order in your account.`,
 	],
 	[
 		"7. Withdrawal, refunds and conformity",
@@ -129,14 +129,14 @@ const terms = [
 	[
 		"11. Governing law, complaints and mediation",
 		"French law applies, without depriving consumers of the mandatory protections of their country of habitual residence where applicable. Send complaints to " +
-			`${COMPANY.email} or ${COMPANY.phone} (Monday–Friday, 09:00–18:00 Paris time); we answer within one month. If a complaint is not resolved, a consumer may use the mediation route proposed by the operator or any competent authority, and remains free to bring the matter before a court. Operator: ${COMPANY.name}, ${COMPANY.registration}, ${COMPANY.address}.`,
+			`${COMPANY.email} or ${COMPANY.phone} (${COMPANY.supportHours}); we answer within one month. If a complaint is not resolved, a consumer may use the mediation route proposed by the operator or any competent authority, and remains free to bring the matter before a court. Operator: ${COMPANY.name}, ${COMPANY.registration}, ${COMPANY.address}.`,
 	],
 ];
 
 const privacy = [
 	[
 		"1. Controller",
-		`The data controller is ${COMPANY.name}, registration number ${COMPANY.registration}, registered address ${COMPANY.address}. Contact for any privacy request: ${COMPANY.email}. ${COMPANY.name} operates Velora AI at veloraai.pro.`,
+		`The data controller is ${COMPANY.name}, registration number ${COMPANY.registration}, registered address ${COMPANY.address}. Contact for any privacy request: ${COMPANY.email}. ${COMPANY.name} operates ${COMPANY.platformName} at ${COMPANY.platformUrl}.`,
 	],
 	[
 		"2. Data we process",
@@ -156,7 +156,7 @@ const privacy = [
 	],
 	[
 		"6. Cookies",
-		"One essential cookie, velora_session, keeps you signed in for up to 30 days; it is HttpOnly and SameSite=Lax. The cookie-preferences control stores your choice locally in your browser. No analytics or marketing cookies are set, so no consent banner is required for optional categories.",
+		"One essential cookie, brenq_session, keeps you signed in for up to 30 days; it is HttpOnly and SameSite=Lax. The cookie-preferences control stores your choice locally in your browser. No analytics or marketing cookies are set, so no consent banner is required for optional categories.",
 	],
 	[
 		"7. Retention and security",
@@ -181,7 +181,7 @@ export type SitePage =
 type Page = { title: string; lead: string; blocks: string[][] };
 export const pages: Record<SitePage, Page> = {
 	about: {
-		title: "About Velora AI",
+		title: `About ${COMPANY.platformName}`,
 		lead: `An automated AI creation platform operated by ${COMPANY.name}, France (${COMPANY.registration}).`,
 		blocks: [
 			[
@@ -227,12 +227,12 @@ export const pages: Record<SitePage, Page> = {
 	},
 	contacts: {
 		title: "Contact us",
-		lead: "Questions about Velora AI, your account or a payment? Contact Omnix21.",
+		lead: `Questions about ${COMPANY.platformName}, your account or a payment? Contact ${COMPANY.name}.`,
 		blocks: [
 			["E-mail", COMPANY.email],
 			[
 				"Phone",
-				"+33 6 87 35 58 25 — support hours Monday–Friday, 09:00–18:00 (Paris time)",
+				`${COMPANY.phone} — support hours ${COMPANY.supportHours}`,
 			],
 			["Registered address", COMPANY.address],
 			["Company", `${COMPANY.name} — ${COMPANY.registration}`],
@@ -245,12 +245,12 @@ export const pages: Record<SitePage, Page> = {
 	},
 	"terms-and-conditions": {
 		title: "Terms and Conditions",
-		lead: `Terms of sale and use of Velora AI, operated by ${COMPANY.name} (${COMPANY.registration}), France. Version 2026-10-29.`,
+		lead: `Terms of sale and use of ${COMPANY.platformName}, operated by ${COMPANY.name} (${COMPANY.registration}), ${COMPANY.country}. Version 2026-10-29.`,
 		blocks: terms,
 	},
 	"mentions-legales": {
 		title: "Mentions légales",
-		lead: `Legal notice of Velora AI (${COMPANY.platformUrl}), published in accordance with French law (LCEN, art. 6).`,
+		lead: `Legal notice of ${COMPANY.platformName} (${COMPANY.platformUrl}), published in accordance with French law (LCEN, art. 6).`,
 		blocks: [
 			["Publisher", `${COMPANY.name}, registered in France under number ${COMPANY.registration}. Registered address: ${COMPANY.address}.`],
 			["Contact", `Email: ${COMPANY.email}. Phone: ${COMPANY.phone}. Support hours: ${COMPANY.supportHours}.`],
@@ -260,7 +260,7 @@ export const pages: Record<SitePage, Page> = {
 	},
 	"privacy-policy": {
 		title: "Privacy Policy",
-		lead: "How Omnix21 processes personal data on Velora AI, under the GDPR and French data-protection law. Version 2026-10-29.",
+		lead: `How ${COMPANY.name} processes personal data on ${COMPANY.platformName}, under the GDPR and French data-protection law. Version 2026-10-29.`,
 		blocks: privacy,
 	},
 };
@@ -268,8 +268,8 @@ export const pages: Record<SitePage, Page> = {
 export function SiteHeader() {
 	return (
 		<header className="v-header">
-			<Link href="/" aria-label="Velora AI Home">
-				<VeloraLogo size={36} />
+			<Link href="/" aria-label={`${COMPANY.platformName} Home`}>
+				<BrenqLogo size={36} />
 			</Link>
 			<nav aria-label="Main navigation">
 				{navigation.map(([name, path]) => (
@@ -289,13 +289,13 @@ export function SiteFooter() {
 		<footer className="v-footer">
 			<div className="v-footer-grid">
 				<div>
-					<VeloraLogo />
+					<BrenqLogo />
 					<p>
 						Automated AI video & image generation.
 						<br />
 						Prepaid tokens. No monthly subscription.
 					</p>
-					<a href="https://veloraai.pro">veloraai.pro</a>
+					<a href={COMPANY.platformUrl}>{COMPANY.platformUrl.replace("https://", "")}</a>
 				</div>
 				<div>
 					<h3>Platform</h3>
@@ -330,7 +330,7 @@ export function SiteFooter() {
 			</div>
 			<div className="v-footer-bottom">
 				<span>
-					© {new Date().getFullYear()} Velora AI. All rights reserved.
+					© {new Date().getFullYear()} {COMPANY.platformName}. All rights reserved.
 				</span>
 				<CookiePreferences />
 			</div>

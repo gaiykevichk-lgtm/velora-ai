@@ -1,5 +1,7 @@
 # Consolidated purchase flow, limits and final texts (2026-10-26)
 
+> Исторический отчёт по Velora (`veloraai.pro`, `velora-ai-u7sx.onrender.com`). Для BRENQ AI: домен `brenqai.com`, `APP_BASE_URL=https://brenqai.com`, отправитель `BRENQ <no-reply@brenqai.com>`, продавец `BRENQ SAS` (placeholder в `lib/company.ts`), тестовая БД `BRENQ_TEST_DB=memory`. Ссылки на veloraai.pro ниже — история прогона.
+
 ## Что изменилось
 
 ### 1. Единый лимит €2–€2 500
@@ -44,8 +46,7 @@
 - Скриншоты `/pricing` и `/studio?mode=video&topup=open` проверены: дублирующей формы нет, лимит €2–€2 500.
 
 ## Остаётся согласовать
-- Подтверждение домена `veloraai.pro` в Resend (письма реальным пользователям пока не уходят).
-- A-запись апекса `veloraai.pro` (сейчас TLS-обрыв), из-за чего ссылки из писем и возврат с checkout не открываются.
+- Подтверждение домена `brenqai.com` в Resend для BRENQ AI (в историческом прогоне Velora это был `veloraai.pro`) и корректная A-запись апекса, чтобы ссылки из писем и возврат с checkout открывались.
 
 ## Статус выкладки (2026-10-26, 12:40 UTC)
 - Переменные Render для банковского перевода и Infini выставлены, сервис перезапущен:

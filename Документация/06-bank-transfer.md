@@ -1,5 +1,7 @@
 # Bank transfer (IBAN) — working notes, not legal text
 
+> Для BRENQ AI: отправитель `BRENQ <no-reply@brenqai.com>`, домен `brenqai.com`, `BANK_EVIDENCE_DIR=/home/user/brenq-ai/.bank-evidence`, продавец — `BRENQ SAS` (placeholder в `lib/company.ts`). Ниже — исторический отчёт по Velora; `velora-db` и дата `2026-11-09` относятся к тому инстансу.
+
 ## Scope in this version
 - Buyer flow: amount €2–€2,500 (merchant minimum €2), buyer type person/company, confirm order, receive IBAN instructions.
 - Admin flow: mark paid, mark reviewing, mark cancelled, mark reported, refund bookkeeping, upload signed contract.
@@ -10,7 +12,7 @@
 
 ## Environment
 BANK_TRANSFER_ENABLED=true enables the buyer route.
-BANK_SELLER_* holds the receiving bank account: name, IBAN/BIC, bank name, bank address and bank country. BANK_SELLER_ADDRESS/COUNTRY are the bank address only; the legal seller address on invoices comes from lib/company.ts.
+BANK_SELLER_* holds the receiving bank account (для BRENQ AI заполнить реальные реквизиты перед запуском): name, IBAN/BIC, bank name, bank address and bank country. BANK_SELLER_ADDRESS/COUNTRY are the bank address only; the legal seller address on invoices comes from lib/company.ts.
 BANK_TERMS_VERSION and BANK_TERMS_TEXT freeze the accepted copy per order.
 BANK_TOKEN_VALIDITY_MONTHS and BANK_CREDIT_DAYS_AFTER_RECEIPT are shown everywhere from one source.
 Evidence upload dir must be writable by the app.
@@ -46,4 +48,4 @@ bank_audit_log: who did what to which order and when.
 
 `POST /api/bank-transfer/admin?action=grant` — служебное начисление токенов существующему аккаунту без заказа: `{ email, tokens, verify?, note? }`. Используется для поддержки и тестовых проверок; пишет запись в `token_lots`, `token_transactions` и `bank_audit_log` (`account.granted`), `verify: true` дополнительно подтверждает почту аккаунта. Требует сессию адреса из `ADMIN_EMAILS`.
 
-Прямое подключение к прод-базе извне недоступно: у free-инстанса Render (`velora-db`, `dpg-db586nrrjlhs73cosv70-a`, Frankfurt, PostgreSQL 16) внешние соединения закрыты — TCP и TLS поднимаются, но сервер закрывает соединение сразу после startup-пакета (проверено `pg`, `pg8000` и сырым протоколом). Все изменения данных выполняются через приложение на Render. Тот же free-инстанс имеет `expiresAt = 2026-11-09`: после этой даты база будет приостановлена, поэтому до неё нужен платный план Postgres или перенос данных.
+Прямое подключение к прод-базе извне недоступно: у free-инстанса Render Velora (`velora-db`, `dpg-db586nrrjlhs73cosv70-a`, Frankfurt, PostgreSQL 16; у BRENQ AI должна быть своя БД `brenq-db`) внешние соединения закрыты — TCP и TLS поднимаются, но сервер закрывает соединение сразу после startup-пакета (проверено `pg`, `pg8000` и сырым протоколом). Все изменения данных выполняются через приложение на Render. Тот же free-инстанс имеет `expiresAt = 2026-11-09`: после этой даты база будет приостановлена, поэтому до неё нужен платный план Postgres или перенос данных.

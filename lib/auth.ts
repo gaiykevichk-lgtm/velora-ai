@@ -6,7 +6,7 @@ import {
 } from "node:crypto";
 import { cookies } from "next/headers";
 import { dbAsync } from "./db";
-const cookieName = "velora_session";
+const cookieName = "brenq_session";
 export function hashToken(token: string) {
 	return createHash("sha256").update(token).digest("hex");
 }

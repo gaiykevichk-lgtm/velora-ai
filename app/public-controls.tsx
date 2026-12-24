@@ -4,11 +4,11 @@ import { COMPANY, TOKENS_PER_EUR } from "@/lib/company";
 export function CookiePreferences() {
 	const [open, setOpen] = useState(false);
 	useEffect(() => {
-		setOpen(!localStorage.getItem("velora-cookie-preferences"));
+		setOpen(!localStorage.getItem("brenq-cookie-preferences"));
 	}, []);
 	function save() {
 		localStorage.setItem(
-			"velora-cookie-preferences",
+			"brenq-cookie-preferences",
 			JSON.stringify({
 				necessary: true,
 				optional: false,
@@ -113,7 +113,7 @@ export function ContactForm() {
 					<br />
 					<span>Project</span>
 				</h2>
-				<p>Questions about the platform? Contact Omnix21.</p>
+				<p>Questions about the platform? Contact {COMPANY.name}.</p>
 				<a href={`mailto:${COMPANY.email}`}>{COMPANY.email} ↗</a>
 			</div>
 			<form
@@ -165,7 +165,7 @@ export function ContactForm() {
 					<textarea name="comment" required maxLength={4000} rows={4} />
 				</label>
 				<p className="v-small">
-					Your message is sent to Omnix21 by email. See our{" "}
+					Your message is sent to {COMPANY.name} by email. See our{" "}
 					<a href="/privacy-policy">Privacy Policy</a>.
 				</p>
 				<button className="v-button" type="submit">

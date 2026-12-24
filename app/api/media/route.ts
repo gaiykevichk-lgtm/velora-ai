@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
 		};
 		if (req.nextUrl.searchParams.get("download") === "1") {
 			const ext = String(rows[0].mime).split("/")[1]?.split("+")[0] || "bin";
-			headers["Content-Disposition"] = `attachment; filename="velora-${runId}.${ext}"`;
+			headers["Content-Disposition"] = `attachment; filename="brenq-${runId}.${ext}"`;
 		}
 		const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") ?? "");
 		if (range && (range[1] || range[2])) {

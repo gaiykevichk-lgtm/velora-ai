@@ -1,4 +1,4 @@
-# Velora AI — production image for Google Cloud Run
+# BRENQ AI — production image for Google Cloud Run
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./

@@ -168,48 +168,48 @@ export function AdminApp({ email }: { email: string }) {
 	}, [orders]);
 
 	return (
-		<div className="min-h-screen bg-[#0d0803] text-[#d9cfba]">
+		<div className="min-h-screen bg-[#0c0818] text-[#b9aee0]">
 			<div className="mx-auto max-w-[1120px] px-4 py-8 sm:px-8">
 				<header className="mb-6 flex flex-wrap items-end justify-between gap-4">
 					<div>
-						<h1 className="text-2xl font-bold text-[#f7efe0]">
+						<h1 className="text-2xl font-bold text-[#ffffff]">
 							Admin
 						</h1>
-						<p className="text-sm text-[#9a8c74]">
+						<p className="text-sm text-[#8a80b0]">
 							Orders — card payments and bank transfers
 						</p>
 					</div>
 					<Link
 						href="/studio"
-						className="rounded-lg border border-[#3a2a1a] bg-[#1d1208] px-3 py-2 text-xs font-semibold text-[#d9cfba] hover:text-white"
+						className="rounded-lg border border-[#2a1f4d] bg-[#160f2b] px-3 py-2 text-xs font-semibold text-[#b9aee0] hover:text-white"
 					>
 						← Back to Studio
 					</Link>
 				</header>
 
 				{error && (
-					<div className="mb-4 rounded-lg border border-[#e93e3a] bg-[#2b0f0b] px-3 py-2 text-xs text-[#ff9988]">
+					<div className="mb-4 rounded-lg border border-[#e0457b] bg-[#2b0f0b] px-3 py-2 text-xs text-[#ff9988]">
 						{error}
 					</div>
 				)}
 
 				{!selected ? (
 					<>
-						<div className="mb-4 rounded-xl border border-[#2a1c10] bg-[#160d06] p-4">
+						<div className="mb-4 rounded-xl border border-[#1a1233] bg-[#160f2b] p-4">
 							<div className="flex flex-wrap gap-2">
-								<label className="flex min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-[#3a2a1a] bg-[#1d1208] px-3 py-2">
-									<Search size={14} className="text-[#9a8c74]" />
+								<label className="flex min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-[#2a1f4d] bg-[#160f2b] px-3 py-2">
+									<Search size={14} className="text-[#8a80b0]" />
 									<input
 										value={query}
 										onChange={(e) => setQuery(e.target.value)}
 										placeholder="Search order number or customer email…"
-										className="w-full min-w-0 bg-transparent text-sm text-[#f7efe0] outline-none placeholder:text-[#9a8c74]"
+										className="w-full min-w-0 bg-transparent text-sm text-[#ffffff] outline-none placeholder:text-[#8a80b0]"
 									/>
 								</label>
 								<select
 									value={method}
 									onChange={(e) => setMethod(e.target.value)}
-									className="rounded-lg border border-[#3a2a1a] bg-[#1d1208] px-3 py-2 text-sm text-[#f7efe0] outline-none"
+									className="rounded-lg border border-[#2a1f4d] bg-[#160f2b] px-3 py-2 text-sm text-[#ffffff] outline-none"
 								>
 									<option value="">All methods</option>
 									<option>Card</option>
@@ -231,8 +231,8 @@ export function AdminApp({ email }: { email: string }) {
 										onClick={() => setChip(k)}
 										className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
 											chip === k
-												? "border-[#f54900] bg-[#f54900] text-white"
-												: "border-[#3a2a1a] text-[#9a8c74] hover:text-white"
+												? "border-[#7c3aed] bg-[#7c3aed] text-white"
+												: "border-[#2a1f4d] text-[#8a80b0] hover:text-white"
 										}`}
 									>
 										{label}
@@ -244,10 +244,10 @@ export function AdminApp({ email }: { email: string }) {
 							</div>
 						</div>
 
-						<div className="overflow-x-auto rounded-xl border border-[#2a1c10] bg-[#160d06]">
+						<div className="overflow-x-auto rounded-xl border border-[#1a1233] bg-[#160f2b]">
 							<table className="w-full min-w-[940px] border-collapse">
 								<thead>
-									<tr className="bg-[#1d1208] text-left text-[10px] font-bold uppercase tracking-wider text-[#9a8c74]">
+									<tr className="bg-[#160f2b] text-left text-[10px] font-bold uppercase tracking-wider text-[#8a80b0]">
 										{[
 											"Order Number",
 											"Date",
@@ -279,7 +279,7 @@ export function AdminApp({ email }: { email: string }) {
 									)}
 									{!loading && filtered.length === 0 && (
 										<tr>
-											<td colSpan={9} className="px-4 py-10 text-center text-sm text-[#9a8c74]">
+											<td colSpan={9} className="px-4 py-10 text-center text-sm text-[#8a80b0]">
 												No orders match the filters.
 											</td>
 										</tr>
@@ -293,27 +293,27 @@ export function AdminApp({ email }: { email: string }) {
 											paid: "bg-[#0f2e1a] text-[#3ee06a]",
 											review: "bg-[#33220f] text-[#f5a623]",
 											needs: "bg-[#331118] text-[#ff6b7d]",
-											await: "border border-[#3a2a1a] bg-[#1d1208] text-[#9a8c74]",
-											refund: "border border-[#3a2a1a] bg-[#1d1208] text-[#d9cfba]",
-											cancel: "border border-[#3a2a1a] bg-[#1d1208] text-[#9a8c74]",
-										}[st.key] ?? "border border-[#3a2a1a] bg-[#1d1208] text-[#9a8c74]";
+											await: "border border-[#2a1f4d] bg-[#160f2b] text-[#8a80b0]",
+											refund: "border border-[#2a1f4d] bg-[#160f2b] text-[#b9aee0]",
+											cancel: "border border-[#2a1f4d] bg-[#160f2b] text-[#8a80b0]",
+										}[st.key] ?? "border border-[#2a1f4d] bg-[#160f2b] text-[#8a80b0]";
 										return (
 											<tr
 												key={`${o.kind}-${o.id}`}
-												className="cursor-pointer border-t border-[#2a1c10] hover:bg-[#f54900]/[0.03]"
+												className="cursor-pointer border-t border-[#1a1233] hover:bg-[#7c3aed]/[0.03]"
 												onClick={() => void open(o)}
 											>
-												<td className="px-4 py-3 font-mono text-xs font-semibold text-[#ffe4a6]">
+												<td className="px-4 py-3 font-mono text-xs font-semibold text-[#f0e6ff]">
 													{o.number}
 												</td>
-												<td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-[#9a8c74]">
+												<td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-[#8a80b0]">
 													{dt(o.date)}
 												</td>
 												<td className="px-4 py-3">
-													<div className="text-xs font-semibold text-[#f7efe0]">
+													<div className="text-xs font-semibold text-[#ffffff]">
 														{o.customer}
 													</div>
-													<div className="text-[11px] text-[#9a8c74]">{o.email}</div>
+													<div className="text-[11px] text-[#8a80b0]">{o.email}</div>
 												</td>
 												<td className="whitespace-nowrap px-4 py-3 text-xs">{o.method}</td>
 												<td className="px-4 py-3 text-right font-mono text-xs">{eur(o.orderedEur)}</td>
@@ -328,7 +328,7 @@ export function AdminApp({ email }: { email: string }) {
 														{st.label}
 													</span>
 												</td>
-												<td className="px-4 py-3 text-xs font-semibold text-[#f3913e] hover:text-[#ffe4a6]">
+												<td className="px-4 py-3 text-xs font-semibold text-[#a78bfa] hover:text-[#f0e6ff]">
 													View →
 												</td>
 											</tr>
@@ -337,7 +337,7 @@ export function AdminApp({ email }: { email: string }) {
 								</tbody>
 							</table>
 						</div>
-						<p className="mt-3 text-[11px] text-[#9a8c74]">
+						<p className="mt-3 text-[11px] text-[#8a80b0]">
 							Showing {filtered.length} of {orders.length} orders · Signed in as {email}
 						</p>
 					</>
@@ -415,21 +415,21 @@ function OrderDetail({
 			<button
 				type="button"
 				onClick={onBack}
-				className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#9a8c74] hover:text-[#ffe4a6]"
+				className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#8a80b0] hover:text-[#f0e6ff]"
 			>
 				<ArrowLeft size={14} /> Back to Orders
 			</button>
 
 			<div className="mb-5 flex flex-wrap items-center justify-between gap-3">
 				<div className="flex flex-wrap items-center gap-3">
-					<h2 className="font-mono text-xl font-semibold text-[#f7efe0]">{row.number}</h2>
+					<h2 className="font-mono text-xl font-semibold text-[#ffffff]">{row.number}</h2>
 					<span
 						className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
 							{
 								paid: "bg-[#0f2e1a] text-[#3ee06a]",
 								review: "bg-[#33220f] text-[#f5a623]",
 								needs: "bg-[#331118] text-[#ff6b7d]",
-							}[st.key] ?? "border border-[#3a2a1a] bg-[#1d1208] text-[#9a8c74]"
+							}[st.key] ?? "border border-[#2a1f4d] bg-[#160f2b] text-[#8a80b0]"
 						}`}
 					>
 						{st.label}
@@ -440,7 +440,7 @@ function OrderDetail({
 						<button
 							type="button"
 							onClick={() => setConfirmOpen(true)}
-							className="inline-flex items-center gap-1.5 rounded-lg bg-[#f54900] px-4 py-2 text-xs font-bold text-white hover:bg-[#f3913e]"
+							className="inline-flex items-center gap-1.5 rounded-lg bg-[#7c3aed] px-4 py-2 text-xs font-bold text-white hover:bg-[#a78bfa]"
 						>
 							<Check size={14} /> Confirm Bank Transfer
 						</button>
@@ -449,7 +449,7 @@ function OrderDetail({
 						<button
 							type="button"
 							onClick={() => setRefundOpen(true)}
-							className="inline-flex items-center gap-1.5 rounded-lg border border-[#3a2a1a] bg-[#1d1208] px-3 py-2 text-xs font-bold text-[#d9cfba] hover:text-white"
+							className="inline-flex items-center gap-1.5 rounded-lg border border-[#2a1f4d] bg-[#160f2b] px-3 py-2 text-xs font-bold text-[#b9aee0] hover:text-white"
 						>
 							<Undo2 size={14} /> Record Refund
 						</button>
@@ -459,7 +459,7 @@ function OrderDetail({
 							type="button"
 							disabled={busy === "resend"}
 							onClick={() => void resend()}
-							className="inline-flex items-center gap-1.5 rounded-lg border border-[#3a2a1a] bg-[#1d1208] px-3 py-2 text-xs font-bold text-[#d9cfba] hover:text-white disabled:opacity-60"
+							className="inline-flex items-center gap-1.5 rounded-lg border border-[#2a1f4d] bg-[#160f2b] px-3 py-2 text-xs font-bold text-[#b9aee0] hover:text-white disabled:opacity-60"
 						>
 							<RefreshCw size={14} /> Resend Email
 						</button>
@@ -467,7 +467,7 @@ function OrderDetail({
 					{row.kind === "card" && (
 						<a
 							href={`/api/payments/invoice?orderId=${row.id}`}
-							className="inline-flex items-center gap-1.5 rounded-lg border border-[#3a2a1a] bg-[#1d1208] px-3 py-2 text-xs font-bold text-[#d9cfba] hover:text-white"
+							className="inline-flex items-center gap-1.5 rounded-lg border border-[#2a1f4d] bg-[#160f2b] px-3 py-2 text-xs font-bold text-[#b9aee0] hover:text-white"
 						>
 							<Download size={14} /> Invoice PDF
 						</a>
@@ -476,31 +476,31 @@ function OrderDetail({
 			</div>
 
 			<div className="mb-5 grid gap-3 sm:grid-cols-3">
-				<div className="rounded-xl border border-[#2a1c10] bg-[#160d06] p-4">
-					<div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#9a8c74]">Ordered</div>
-					<div className="font-mono text-xl text-[#f7efe0]">{eur(row.orderedEur)}</div>
-					<div className="text-xs text-[#9a8c74]">{row.tokensOrdered.toLocaleString("en-US")} tokens</div>
+				<div className="rounded-xl border border-[#1a1233] bg-[#160f2b] p-4">
+					<div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#8a80b0]">Ordered</div>
+					<div className="font-mono text-xl text-[#ffffff]">{eur(row.orderedEur)}</div>
+					<div className="text-xs text-[#8a80b0]">{row.tokensOrdered.toLocaleString("en-US")} tokens</div>
 				</div>
-				<div className="rounded-xl border border-[#2a1c10] bg-[#160d06] p-4">
-					<div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#9a8c74]">Received</div>
-					<div className="font-mono text-xl text-[#ffe4a6]">
+				<div className="rounded-xl border border-[#1a1233] bg-[#160f2b] p-4">
+					<div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#8a80b0]">Received</div>
+					<div className="font-mono text-xl text-[#f0e6ff]">
 						{row.receivedEur > 0 ? eur(row.receivedEur) : "—"}
 					</div>
-					<div className="text-xs text-[#9a8c74]">
+					<div className="text-xs text-[#8a80b0]">
 						{row.receivedEur > 0 ? "Bank receipt recorded" : "Awaiting bank receipt"}
 					</div>
 				</div>
-				<div className="rounded-xl border border-[#2a1c10] bg-[#160d06] p-4">
-					<div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#9a8c74]">Tokens Credited</div>
-					<div className="font-mono text-xl text-[#f7efe0]">
+				<div className="rounded-xl border border-[#1a1233] bg-[#160f2b] p-4">
+					<div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#8a80b0]">Tokens Credited</div>
+					<div className="font-mono text-xl text-[#ffffff]">
 						{row.tokensCredited > 0 ? row.tokensCredited.toLocaleString("en-US") : "—"}
 					</div>
-					<div className="text-xs text-[#9a8c74]">Credited after confirmation</div>
+					<div className="text-xs text-[#8a80b0]">Credited after confirmation</div>
 				</div>
 			</div>
 
 			{row.receivedEur > 0 && row.receivedEur !== row.orderedEur && (
-				<div className="mb-5 flex items-start gap-2.5 rounded-lg border border-[#6b4a12] bg-[#33220f] px-3.5 py-3 text-xs text-[#ffe4a6]">
+				<div className="mb-5 flex items-start gap-2.5 rounded-lg border border-[#6b4a12] bg-[#33220f] px-3.5 py-3 text-xs text-[#f0e6ff]">
 					<ShieldCheck size={15} className="mt-0.5 shrink-0 text-[#f5a623]" />
 					<span>
 						Received {eur(row.receivedEur)} differs from the ordered {eur(row.orderedEur)}. Tokens are credited by the
@@ -513,7 +513,7 @@ function OrderDetail({
 				<div
 					className={`mb-5 rounded-lg border px-3.5 py-2.5 text-xs ${
 						msg.includes("differ") || notice
-							? "border-[#6b4a12] bg-[#33220f] text-[#ffe4a6]"
+							? "border-[#6b4a12] bg-[#33220f] text-[#f0e6ff]"
 							: "border-[#1f8a3b] bg-[#0f2e1a] text-[#7dffa8]"
 					}`}
 				>
@@ -522,8 +522,8 @@ function OrderDetail({
 			)}
 
 			{row.kind === "card" ? (
-				<div className="rounded-xl border border-[#2a1c10] bg-[#160d06] p-5">
-					<h3 className="mb-3 border-b border-[#2a1c10] pb-2 text-[10px] font-bold uppercase tracking-wider text-[#9a8c74]">
+				<div className="rounded-xl border border-[#1a1233] bg-[#160f2b] p-5">
+					<h3 className="mb-3 border-b border-[#1a1233] pb-2 text-[10px] font-bold uppercase tracking-wider text-[#8a80b0]">
 						Payment
 					</h3>
 					<dl className="grid gap-2 text-xs sm:grid-cols-[150px_1fr]">
@@ -537,19 +537,19 @@ function OrderDetail({
 							["Status", st.label],
 						].map(([k, v]) => (
 							<div key={k} className="contents">
-								<dt className="text-[#9a8c74]">{k}</dt>
-								<dd className="text-[#f7efe0]">{v}</dd>
+								<dt className="text-[#8a80b0]">{k}</dt>
+								<dd className="text-[#ffffff]">{v}</dd>
 							</div>
 						))}
 					</dl>
 				</div>
 			) : loading ? (
-				<p className="py-8 text-center text-sm text-[#9a8c74]">
+				<p className="py-8 text-center text-sm text-[#8a80b0]">
 					<Loader2 size={16} className="mr-2 inline animate-spin" /> Loading order details…
 				</p>
 			) : detail && o ? (
 				<>
-					<div className="mb-5 flex flex-wrap gap-1 border-b border-[#2a1c10]">
+					<div className="mb-5 flex flex-wrap gap-1 border-b border-[#1a1233]">
 						{[
 							["overview", "Overview"],
 							["docs", `Documents ${detail.docs.length ? `(${detail.docs.length})` : ""}`],
@@ -562,8 +562,8 @@ function OrderDetail({
 								onClick={() => setTab(k)}
 								className={`px-3.5 py-2.5 text-[13px] font-semibold ${
 									tab === k
-										? "border-b-2 border-[#f54900] text-[#ffe4a6]"
-										: "text-[#9a8c74] hover:text-white"
+										? "border-b-2 border-[#7c3aed] text-[#f0e6ff]"
+										: "text-[#8a80b0] hover:text-white"
 								}`}
 							>
 								{label}
@@ -588,7 +588,7 @@ function OrderDetail({
 							<Section title="Purchase">
 								<KV
 									rows={[
-										["Item", "Prepaid Velora AI tokens"],
+										["Item", "Prepaid BRENQ AI tokens"],
 										["Ordered amount", eur(o.eur_amount)],
 										["Ordered tokens", Number(o.tokens).toLocaleString("en-US")],
 										["Rate", "€1 = 100 tokens"],
@@ -624,12 +624,12 @@ function OrderDetail({
 							</Section>
 							<Section title="Refunds">
 								{detail.refunds.length === 0 ? (
-									<p className="text-xs text-[#9a8c74]">No refunds recorded.</p>
+									<p className="text-xs text-[#8a80b0]">No refunds recorded.</p>
 								) : (
 									detail.refunds.map((r: any) => (
 										<p key={r.id} className="text-xs">
 											{eur(Number(r.amount_cents) / 100)} · {r.status} · {r.reason}
-											<span className="text-[#9a8c74]"> · {dt(r.decided_at)}</span>
+											<span className="text-[#8a80b0]"> · {dt(r.decided_at)}</span>
 										</p>
 									))
 								)}
@@ -660,7 +660,7 @@ function OrderDetail({
 							<div className="pt-2">
 								<a
 									href={`/api/bank-transfer/admin?action=dossier&orderId=${o.id}`}
-									className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f3913e] hover:text-[#ffe4a6]"
+									className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#a78bfa] hover:text-[#f0e6ff]"
 								>
 									<Download size={13} /> Download dossier (ZIP)
 								</a>
@@ -671,7 +671,7 @@ function OrderDetail({
 					{tab === "emails" && (
 						<Section title="Emails to Customer">
 							<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-								<p className="text-[11px] text-[#9a8c74]">
+								<p className="text-[11px] text-[#8a80b0]">
 									Status comes from the email provider. “Sent” means accepted; “Delivered” means the provider confirmed delivery.
 								</p>
 								<button
@@ -697,7 +697,7 @@ function OrderDetail({
 											setBusy("");
 										}
 									}}
-									className="inline-flex items-center gap-1.5 rounded-lg border border-[#3a2a1a] bg-[#1d1208] px-3 py-1.5 text-xs font-bold text-[#d9cfba] hover:text-white disabled:opacity-60"
+									className="inline-flex items-center gap-1.5 rounded-lg border border-[#2a1f4d] bg-[#160f2b] px-3 py-1.5 text-xs font-bold text-[#b9aee0] hover:text-white disabled:opacity-60"
 								>
 									<RefreshCw size={13} /> Refresh statuses
 								</button>
@@ -705,7 +705,7 @@ function OrderDetail({
 							{detail.emails?.length ? (
 								<ul className="space-y-4">
 									{[...detail.emails].reverse().map((m: any) => (
-										<li key={m.id} className="rounded-lg border border-[#2a1c10] bg-[#1d1208] p-4">
+										<li key={m.id} className="rounded-lg border border-[#1a1233] bg-[#160f2b] p-4">
 											<div className="flex flex-wrap items-center gap-2 pb-2">
 												<span
 													className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
@@ -714,8 +714,8 @@ function OrderDetail({
 															: m.state === "failed"
 																? "bg-[#331118] text-[#ff6b7d]"
 																: m.state === "sent"
-																	? "bg-[#33220f] text-[#ffe4a6]"
-																	: "border border-[#3a2a1a] text-[#9a8c74]"
+																	? "bg-[#33220f] text-[#f0e6ff]"
+																	: "border border-[#2a1f4d] text-[#8a80b0]"
 													}`}
 												>
 													{m.state === "delivered"
@@ -726,24 +726,24 @@ function OrderDetail({
 																? "Sent"
 																: "Not sent"}
 												</span>
-												<span className="text-[11px] font-semibold text-[#9a8c74]">
+												<span className="text-[11px] font-semibold text-[#8a80b0]">
 													{m.kind === "receipt" ? "Payment received" : "Bank transfer details"}
 												</span>
-												<span className="text-xs font-semibold text-[#f7efe0]">{m.subject}</span>
+												<span className="text-xs font-semibold text-[#ffffff]">{m.subject}</span>
 											</div>
-											<div className="pb-2 text-[11px] text-[#9a8c74]">
+											<div className="pb-2 text-[11px] text-[#8a80b0]">
 												to {m.to_email} · sent {dt(m.sent_at)}
 												{m.last_event_at ? ` · ${m.last_event} ${dt(m.last_event_at)}` : ""}
 												{m.error ? ` · ${m.error}` : ""}
 											</div>
-											<pre className="overflow-x-auto rounded-md border border-[#2a1c10] bg-[#120a05] p-3 text-[11px] leading-relaxed whitespace-pre-wrap text-[#d9cfba]">
+											<pre className="overflow-x-auto rounded-md border border-[#1a1233] bg-[#090614] p-3 text-[11px] leading-relaxed whitespace-pre-wrap text-[#b9aee0]">
 												{m.body}
 											</pre>
 										</li>
 									))}
 								</ul>
 							) : (
-								<p className="text-xs text-[#9a8c74]">No email recorded yet.</p>
+								<p className="text-xs text-[#8a80b0]">No email recorded yet.</p>
 							)}
 						</Section>
 					)}
@@ -752,13 +752,13 @@ function OrderDetail({
 						<Section title="History">
 							<ul>
 								{[...detail.history].reverse().map((h: any) => (
-									<li key={h.id} className="flex gap-3 border-b border-[#2a1c10] py-2.5 last:border-0">
-										<span className="mt-1.5 size-2 shrink-0 rounded-full bg-[#f3913e]" />
+									<li key={h.id} className="flex gap-3 border-b border-[#1a1233] py-2.5 last:border-0">
+										<span className="mt-1.5 size-2 shrink-0 rounded-full bg-[#a78bfa]" />
 										<div>
-											<div className="text-xs font-semibold text-[#f7efe0]">
+											<div className="text-xs font-semibold text-[#ffffff]">
 												{HISTORY_LABEL[h.action] ?? h.action.replace(/\./g, " ")}
 											</div>
-											<div className="font-mono text-[10px] text-[#9a8c74]">
+											<div className="font-mono text-[10px] text-[#8a80b0]">
 												{dt(h.created_at)} · {h.actor_email}
 												{h.detail?.reason ? ` · ${h.detail.reason}` : ""}
 												{h.detail?.tokens ? ` · ${Number(h.detail.tokens).toLocaleString("en-US")} tokens` : ""}
@@ -800,8 +800,8 @@ function OrderDetail({
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
 	return (
-		<section className="rounded-xl border border-[#2a1c10] bg-[#160d06] p-5">
-			<h3 className="mb-3 border-b border-[#2a1c10] pb-2 text-[10px] font-bold uppercase tracking-wider text-[#9a8c74]">
+		<section className="rounded-xl border border-[#1a1233] bg-[#160f2b] p-5">
+			<h3 className="mb-3 border-b border-[#1a1233] pb-2 text-[10px] font-bold uppercase tracking-wider text-[#8a80b0]">
 				{title}
 			</h3>
 			{children}
@@ -814,8 +814,8 @@ function KV({ rows }: { rows: [string, string][] }) {
 		<dl className="grid gap-x-4 gap-y-2 text-xs">
 			{rows.map(([k, v]) => (
 				<div key={k} className="grid grid-cols-[130px_1fr] gap-3 sm:grid-cols-[150px_1fr]">
-					<dt className="text-[#9a8c74]">{k}</dt>
-					<dd className="min-w-0 break-words text-[#f7efe0]">{v}</dd>
+					<dt className="text-[#8a80b0]">{k}</dt>
+					<dd className="min-w-0 break-words text-[#ffffff]">{v}</dd>
 				</div>
 			))}
 		</dl>
@@ -824,14 +824,14 @@ function KV({ rows }: { rows: [string, string][] }) {
 
 function DocRow({ name, meta, href }: { name: string; meta: string; href: string }) {
 	return (
-		<div className="flex items-center gap-3 border-b border-[#2a1c10] py-2.5 last:border-0">
+		<div className="flex items-center gap-3 border-b border-[#1a1233] py-2.5 last:border-0">
 			<div>
-				<div className="text-xs font-semibold text-[#f7efe0]">{name}</div>
-				<div className="font-mono text-[10px] text-[#9a8c74]">{meta}</div>
+				<div className="text-xs font-semibold text-[#ffffff]">{name}</div>
+				<div className="font-mono text-[10px] text-[#8a80b0]">{meta}</div>
 			</div>
 			<a
 				href={href}
-				className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[#f3913e] hover:text-[#ffe4a6]"
+				className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-[#a78bfa] hover:text-[#f0e6ff]"
 			>
 				<Download size={13} /> Download PDF
 			</a>
@@ -908,10 +908,10 @@ function ConfirmDialog({
 				if (e.target === e.currentTarget) onClose();
 			}}
 		>
-			<div className="w-full max-w-md rounded-2xl border border-[#3a2a1a] bg-[#1f140b] p-6 shadow-2xl">
+			<div className="w-full max-w-md rounded-2xl border border-[#2a1f4d] bg-[#160f2b] p-6 shadow-2xl">
 				<div className="mb-4 flex items-center justify-between">
 					<h3 className="text-lg font-bold text-white">Confirm Bank Transfer</h3>
-					<button type="button" onClick={onClose} aria-label="Close" className="text-[#8a7e6f] hover:text-white">
+					<button type="button" onClick={onClose} aria-label="Close" className="text-[#8a80b0] hover:text-white">
 						<X size={18} />
 					</button>
 				</div>
@@ -940,7 +940,7 @@ function ConfirmDialog({
 					</Field>
 				</div>
 				{differs && (
-					<div className="mt-3 flex items-start gap-2 rounded-lg border border-[#6b4a12] bg-[#33220f] px-3 py-2.5 text-xs text-[#ffe4a6]">
+					<div className="mt-3 flex items-start gap-2 rounded-lg border border-[#6b4a12] bg-[#33220f] px-3 py-2.5 text-xs text-[#f0e6ff]">
 						<Coins size={14} className="mt-0.5 shrink-0 text-[#f5a623]" />
 						<span>
 							Ordered {eur(row.orderedEur)}, received {eur(Number(amount) || 0)}. Tokens are recalculated by the
@@ -948,25 +948,25 @@ function ConfirmDialog({
 						</span>
 					</div>
 				)}
-				{err && <p className="mt-3 rounded-lg border border-[#e93e3a] bg-[#2b0f0b] px-3 py-2 text-xs text-[#ff9988]">{err}</p>}
+				{err && <p className="mt-3 rounded-lg border border-[#e0457b] bg-[#2b0f0b] px-3 py-2 text-xs text-[#ff9988]">{err}</p>}
 				<div className="mt-5 flex gap-2">
 					<button
 						type="button"
 						disabled={busy}
 						onClick={() => void submit()}
-						className="flex-1 rounded-xl bg-[#f54900] px-4 py-3 text-sm font-bold text-white hover:bg-[#f3913e] disabled:opacity-60"
+						className="flex-1 rounded-xl bg-[#7c3aed] px-4 py-3 text-sm font-bold text-white hover:bg-[#a78bfa] disabled:opacity-60"
 					>
 						{busy ? "Confirming…" : `Confirm ${eur(Number(amount) || 0)} and credit ${tokens.toLocaleString("en-US")} tokens`}
 					</button>
 					<button
 						type="button"
 						onClick={onClose}
-						className="rounded-xl border border-[#3a2a1a] bg-[#1d1208] px-4 py-3 text-sm font-bold text-[#d9cfba]"
+						className="rounded-xl border border-[#2a1f4d] bg-[#160f2b] px-4 py-3 text-sm font-bold text-[#b9aee0]"
 					>
 						Cancel
 					</button>
 				</div>
-				<p className="mt-3 text-[11px] leading-relaxed text-[#8a7e6f]">
+				<p className="mt-3 text-[11px] leading-relaxed text-[#8a80b0]">
 					Tokens are credited once — repeating the confirmation never credits twice. The customer receives the
 					Payment received email automatically.
 				</p>
@@ -1025,14 +1025,14 @@ function RefundDialog({
 				if (e.target === e.currentTarget) onClose();
 			}}
 		>
-			<div className="w-full max-w-md rounded-2xl border border-[#3a2a1a] bg-[#1f140b] p-6 shadow-2xl">
+			<div className="w-full max-w-md rounded-2xl border border-[#2a1f4d] bg-[#160f2b] p-6 shadow-2xl">
 				<div className="mb-4 flex items-center justify-between">
 					<h3 className="text-lg font-bold text-white">Record Refund</h3>
-					<button type="button" onClick={onClose} aria-label="Close" className="text-[#8a7e6f] hover:text-white">
+					<button type="button" onClick={onClose} aria-label="Close" className="text-[#8a80b0] hover:text-white">
 						<X size={18} />
 					</button>
 				</div>
-				<p className="mb-4 text-xs leading-relaxed text-[#9a8c74]">
+				<p className="mb-4 text-xs leading-relaxed text-[#8a80b0]">
 					Records a refund already executed at the bank. This form does not send any money.
 				</p>
 				<div className="grid gap-3">
@@ -1049,20 +1049,20 @@ function RefundDialog({
 						<input type="number" min={0} value={tokens} onChange={(e) => setTokens(e.target.value)} className={inputCls} />
 					</Field>
 				</div>
-				{err && <p className="mt-3 rounded-lg border border-[#e93e3a] bg-[#2b0f0b] px-3 py-2 text-xs text-[#ff9988]">{err}</p>}
+				{err && <p className="mt-3 rounded-lg border border-[#e0457b] bg-[#2b0f0b] px-3 py-2 text-xs text-[#ff9988]">{err}</p>}
 				<div className="mt-5 flex gap-2">
 					<button
 						type="button"
 						disabled={busy}
 						onClick={() => void submit()}
-						className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#f54900] px-4 py-3 text-sm font-bold text-white hover:bg-[#f3913e] disabled:opacity-60"
+						className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#7c3aed] px-4 py-3 text-sm font-bold text-white hover:bg-[#a78bfa] disabled:opacity-60"
 					>
 						<RotateCcw size={14} /> {busy ? "Saving…" : "Record Refund"}
 					</button>
 					<button
 						type="button"
 						onClick={onClose}
-						className="rounded-xl border border-[#3a2a1a] bg-[#1d1208] px-4 py-3 text-sm font-bold text-[#d9cfba]"
+						className="rounded-xl border border-[#2a1f4d] bg-[#160f2b] px-4 py-3 text-sm font-bold text-[#b9aee0]"
 					>
 						Cancel
 					</button>
@@ -1073,12 +1073,12 @@ function RefundDialog({
 }
 
 const inputCls =
-	"w-full rounded-lg border border-[#3a2a1a] bg-[#24160c] px-3 py-2 text-sm text-[#ffe4a6] outline-none placeholder:text-[#8a7e6f]";
+	"w-full rounded-lg border border-[#2a1f4d] bg-[#1a1233] px-3 py-2 text-sm text-[#f0e6ff] outline-none placeholder:text-[#8a80b0]";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
 	return (
 		<label className="block">
-			<span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#9a8c74]">{label}</span>
+			<span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#8a80b0]">{label}</span>
 			{children}
 		</label>
 	);

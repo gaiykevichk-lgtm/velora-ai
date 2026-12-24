@@ -27,8 +27,8 @@ function loadModule(env) {
 test("mail is sent through the Resend HTTPS API when a key is present", async () => {
 	const mod = loadModule({
 		RESEND_API_KEY: "re_test_key",
-		SMTP_FROM: "Velora <no-reply@veloraai.pro>",
-		APP_BASE_URL: "https://veloraai.pro",
+		SMTP_FROM: "BRENQ <no-reply@brenqai.com>",
+		APP_BASE_URL: "https://brenqai.com",
 	});
 	const calls = [];
 	const originalFetch = globalThis.fetch;
@@ -53,7 +53,7 @@ test("mail is sent through the Resend HTTPS API when a key is present", async ()
 		assert.equal(calls[0].init.method, "POST");
 		assert.equal(calls[0].init.headers.Authorization, "Bearer re_test_key");
 		const payload = JSON.parse(calls[0].init.body);
-		assert.equal(payload.from, "Velora <no-reply@veloraai.pro>");
+		assert.equal(payload.from, "BRENQ <no-reply@brenqai.com>");
 		assert.deepEqual(payload.to, ["buyer@example.com"]);
 		assert.equal(payload.subject, "Subject line");
 		assert.equal(payload.text, "Body text");
@@ -65,8 +65,8 @@ test("mail is sent through the Resend HTTPS API when a key is present", async ()
 test("an API rejection surfaces as a transport error", async () => {
 	const mod = loadModule({
 		RESEND_API_KEY: "re_revoked",
-		SMTP_FROM: "Velora <no-reply@veloraai.pro>",
-		APP_BASE_URL: "https://veloraai.pro",
+		SMTP_FROM: "BRENQ <no-reply@brenqai.com>",
+		APP_BASE_URL: "https://brenqai.com",
 	});
 	const originalFetch = globalThis.fetch;
 	globalThis.fetch = async () =>
@@ -92,7 +92,7 @@ test("without a key and sender the transport reports itself unconfigured", () =>
 test("HTML receipt includes both HTML and plain alternatives in the API request", async () => {
 	const mod = loadModule({
 		RESEND_API_KEY: "re_test_key",
-		SMTP_FROM: "Velora <no-reply@example.com>",
+		SMTP_FROM: "BRENQ <no-reply@example.com>",
 		APP_BASE_URL: "https://example.com",
 	});
 	const old = globalThis.fetch;

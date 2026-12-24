@@ -3,13 +3,18 @@
 import { sweepVideos } from "./lib/video-jobs";
 
 export function startVideoSweep() {
-	if (!process.env.DATABASE_URL && process.env.VELORA_TEST_DB !== "memory") return;
-	const g = globalThis as { __veloraSweep?: NodeJS.Timeout };
-	if (g.__veloraSweep) return;
-	g.__veloraSweep = setInterval(() => {
+	if (
+		!process.env.DATABASE_URL &&
+		process.env.BRENQ_TEST_DB !== "memory" &&
+		process.env.VELORA_TEST_DB !== "memory"
+	)
+		return;
+	const g = globalThis as { __brenqSweep?: NodeJS.Timeout };
+	if (g.__brenqSweep) return;
+	g.__brenqSweep = setInterval(() => {
 		sweepVideos().catch((e) =>
 			console.error("[video] sweep failed", (e as Error).message),
 		);
 	}, 20000);
-	g.__veloraSweep.unref?.();
+	g.__brenqSweep.unref?.();
 }

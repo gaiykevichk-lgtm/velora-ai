@@ -1,15 +1,15 @@
 // Single source of truth for operator details shown across the site.
 export const COMPANY = {
-	name: "Omnix21",
-	registration: "107 643 348 R.C.S. Paris",
+	name: "BRENQ SAS",
+	registration: "RCS Paris — number to be confirmed",
 	country: "France",
-	address: "47 rue Vivienne, 75002 Paris, France",
-	email: "contact@omnix-21.com",
-	phone: "+33 6 87 35 58 25",
-	phoneHref: "tel:+33687355825",
+	address: "Paris, France — registered address to be confirmed",
+	email: "contact@brenqai.com",
+	phone: "+33 1 00 00 00 00",
+	phoneHref: "tel:+33100000000",
 	supportHours: "Monday–Friday, 09:00–18:00 (Paris time)",
-	platformName: "Velora AI",
-	platformUrl: "https://veloraai.pro",
+	platformName: "BRENQ AI",
+	platformUrl: "https://brenqai.com",
 } as const;
 
 // Rate derived from the agreed packages (€20 = 2,000 and €100 = 10,000).

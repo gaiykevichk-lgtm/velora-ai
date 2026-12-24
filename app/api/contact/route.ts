@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
 		try {
 			await sendPlainMail(
 				COMPANY.email,
-				`Velora AI enquiry from ${name.replace(/[\r\n]+/g, " ")}`,
+				`BRENQ AI enquiry from ${name.replace(/[\r\n]+/g, " ")}`,
 				`From: ${name} <${email}>\n\n${message}`,
 			);
 		} catch (e) {

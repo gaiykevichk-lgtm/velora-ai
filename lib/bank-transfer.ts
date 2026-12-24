@@ -10,13 +10,13 @@ export const BANK_MAX_EUR = 2500;
 // Final purchase terms frozen into every bank-transfer order. Kept in code so a
 // missing BANK_TERMS_TEXT variable can no longer ship a draft placeholder.
 export const FINAL_BANK_TERMS_TEXT =
-	"Prepaid Velora AI tokens: EUR 100 per EUR 1 paid (EUR 20 = 2,000 tokens, EUR 100 = 10,000 tokens). " +
+	"Prepaid BRENQ AI tokens: EUR 100 per EUR 1 paid (EUR 20 = 2,000 tokens, EUR 100 = 10,000 tokens). " +
 	"The minimum order is EUR 2 and the maximum is EUR 2,500. Tokens are credited within 2 business days after the transfer is received " +
 	"and the buyer is identified by the payment reference. Credited tokens are valid for 12 months from the credit date. " +
 	"Tokens are platform usage units: they are not money, cannot be transferred or withdrawn, and do not create a subscription. " +
 	"Mandatory French and EU consumer rights, including the statutory 14-day withdrawal right for distance purchases, are not limited by these terms. " +
 	"Unused tokens can be refunded to the original paying account within 30 calendar days of purchase; after that period unused tokens remain usable for the full validity period. " +
-	"The seller is Omnix21, 47 rue Vivienne, 75002 Paris, France (107 643 348 R.C.S. Paris).";
+	"The seller is BRENQ SAS (placeholder), Paris, France (registration details to be confirmed).";
 
 export function bankConfig() {
 	const seller = {
@@ -60,7 +60,7 @@ export function bankConfig() {
 		creditDays,
 		evidenceDir:
 			process.env.BANK_EVIDENCE_DIR?.trim() ||
-			"/home/user/velora-ai/.bank-evidence",
+			"/home/user/brenq-ai/.bank-evidence",
 	};
 }
 
@@ -204,7 +204,7 @@ export function mailText(
 ) {
 	return [
 		`${order.seller.legalName} accepted order ${order.publicNumber}.`,
-		`Prepaid package of ${order.tokens.toLocaleString("en-US")} tokens for Velora AI services, ${order.eur} EUR.`,
+		`Prepaid package of ${order.tokens.toLocaleString("en-US")} tokens for BRENQ AI services, ${order.eur} EUR.`,
 		`Recipient: ${order.seller.legalName}, IBAN ${order.seller.iban}, BIC ${order.seller.bic}, ${order.seller.bank}.`,
 		`Bank address: ${order.seller.address ?? ""}. Currency: EUR. Amount: ${order.eur.toFixed(2)} EUR.`,
 		`Payment reference: Invoice ${order.invoiceNumber ?? order.publicNumber}. Transfer the exact amount from the buyer account.`,

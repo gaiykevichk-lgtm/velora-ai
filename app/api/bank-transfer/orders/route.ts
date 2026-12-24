@@ -59,7 +59,7 @@ function docPdf(
 		`Seller: ${cfg.seller.legalName}, ${COMPANY.address}`,
 		`Buyer: ${buyerLine} <${order.email}>`,
 		`Order: ${order.public_number}, confirmed ${new Date(order.confirmed_at).toISOString()}`,
-		`Prepaid package of ${Number(order.tokens).toLocaleString("en-US")} tokens for Velora AI services, ${order.eur_amount} EUR.`,
+		`Prepaid package of ${Number(order.tokens).toLocaleString("en-US")} tokens for BRENQ AI services, ${order.eur_amount} EUR.`,
 		`Recipient: ${cfg.seller.legalName}, IBAN ${cfg.seller.iban}, BIC ${cfg.seller.bic}, ${cfg.seller.bank}.`,
 		`Payment reference: Invoice ${order.invoice_number ?? order.public_number}.`,
 		`Currency: EUR. Amount: ${Number(order.eur_amount).toFixed(2)} EUR.`,
@@ -201,7 +201,7 @@ export async function POST(req: NextRequest) {
 				const publicNumber = `VEL-${year}-${String(seq.rows[0].last_no).padStart(6, "0")}`;
 				const id = randomUUID();
 				const seller = { ...cfg.seller };
-				const description = `Prepaid package of ${tokens.toLocaleString("en-US")} tokens for Velora AI services`;
+				const description = `Prepaid package of ${tokens.toLocaleString("en-US")} tokens for BRENQ AI services`;
 				await client.query(
 					"INSERT INTO bank_orders (id,public_number,user_id,email,eur_amount,tokens,buyer,seller,description,terms_version,terms_text,consent_text) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
 					[

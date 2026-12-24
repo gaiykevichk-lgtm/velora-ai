@@ -8,7 +8,7 @@ type Queryable = {
 let pool: Pool | Queryable | undefined;
 declare global {
 	// eslint-disable-next-line no-var
-	var __veloraMemDb: Promise<Queryable> | undefined;
+	var __brenqMemDb: Promise<Queryable> | undefined;
 }
 
 const SCHEMA = `CREATE TABLE IF NOT EXISTS users (id uuid PRIMARY KEY, email text NOT NULL UNIQUE, password_hash text NOT NULL, tokens int NOT NULL DEFAULT 0, email_verified boolean NOT NULL DEFAULT false, terms_version text, terms_accepted_at timestamptz, marketing_opt_in boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now());
@@ -48,8 +48,8 @@ CREATE TABLE IF NOT EXISTS payment_events (event_id text PRIMARY KEY, order_id u
 CREATE TABLE IF NOT EXISTS purchase_receipt_outbox (method text NOT NULL CHECK(method IN ('card','bank')), order_id uuid NOT NULL, state text NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','sending','sent','failed')), attempts int NOT NULL DEFAULT 0, last_error text, message_id text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), sent_at timestamptz, PRIMARY KEY(method,order_id));`;
 
 async function memoryDb(): Promise<Queryable> {
-	if (!globalThis.__veloraMemDb) {
-		globalThis.__veloraMemDb = (async () => {
+	if (!globalThis.__brenqMemDb) {
+		globalThis.__brenqMemDb = (async () => {
 			const { newDb, DataType } = await import("pg-mem");
 			const mem = newDb({ autoCreateForeignKeyIndices: true });
 			mem.public.registerFunction({
@@ -65,7 +65,7 @@ async function memoryDb(): Promise<Queryable> {
 			return memPool;
 		})();
 	}
-	return globalThis.__veloraMemDb;
+	return globalThis.__brenqMemDb;
 }
 
 // Inside Render the managed Postgres is reachable on the private network via
@@ -168,7 +168,11 @@ export async function dbAsync(): Promise<Pool | Queryable> {
 	// Test-only fallback: in-process PostgreSQL-compatible database (no persistence).
 	// Checked first so a full production-like environment (including DATABASE_URL)
 	// can still be exercised locally without touching a real database.
-	if (process.env.VELORA_TEST_DB === "memory") return memoryDb();
+	if (
+		process.env.BRENQ_TEST_DB === "memory" ||
+		process.env.VELORA_TEST_DB === "memory"
+	)
+		return memoryDb();
 	if (process.env.DATABASE_URL) {
 		const p = db() as Pool;
 		// CREATE TABLE IF NOT EXISTS — safe to run on every cold start, so a
@@ -176,7 +180,11 @@ export async function dbAsync(): Promise<Pool | Queryable> {
 		await ensureSchema(p);
 		return p;
 	}
-	if (process.env.VELORA_TEST_DB === "memory") return memoryDb();
+	if (
+		process.env.BRENQ_TEST_DB === "memory" ||
+		process.env.VELORA_TEST_DB === "memory"
+	)
+		return memoryDb();
 	throw new ConfigurationError(
 		"DATABASE_URL is not configured yet. Account and saved history require PostgreSQL.",
 	);
