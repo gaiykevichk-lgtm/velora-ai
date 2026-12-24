@@ -52,6 +52,17 @@ const BANK_STATUS: Record<string, string> = {
 	cancelled: "Cancelled",
 	refunded: "Refunded",
 };
+type BankAccountId = "finom" | "swift";
+type BankAccountOption = {
+	id: BankAccountId;
+	label: string;
+	currency: string;
+	creditDays: number;
+};
+const DEFAULT_BANK_ACCOUNTS: BankAccountOption[] = [
+	{ id: "finom", label: "SEPA / SEPA Instant — FINOM", currency: "EUR", creditDays: 2 },
+	{ id: "swift", label: "SWIFT — The Currency Cloud", currency: "GBP", creditDays: 5 },
+];
 const ONLINE_STATUS: Record<string, string> = {
 	creating: "Preparing",
 	pending: "Awaiting payment",
@@ -239,12 +250,21 @@ function BankOrderDetails({ id }: { id: string }) {
 				{s.bank ?? "—"}
 			</div>
 			<div className="mt-1">Bank address: {s.address ?? "—"}</div>
-			<div className="mt-1">Currency: EUR</div>
+			{s.label ? <div className="mt-1">Receiving account: {s.label}</div> : null}
+			<div className="mt-1">Transfer currency: {s.currency ?? "EUR"}</div>
 			<div className="mt-1">
-				Amount: €{Number(o.eur_amount).toLocaleString("en-US")}{" "}
+				Order price: €{Number(o.eur_amount).toLocaleString("en-US")}{" "}
 				<CopyInline text={Number(o.eur_amount).toFixed(2)} /> ·{" "}
 				{Number(o.tokens).toLocaleString("en-US")} tokens
 			</div>
+			{s.currency && s.currency !== "EUR" ? (<>
+				<div className="mt-1 font-bold">
+					Amount to transfer: {Number(o.eur_amount).toFixed(2)} {s.currency}
+				</div>
+				<p className="mt-1 text-[11px]">
+					This is not an FX quote. Ask your bank how much GBP to send so the ordered EUR price arrives, including intermediary charges.
+				</p>
+			</>) : null}
 			<div className="mt-1">
 				Payment reference:{" "}
 				<CopyInline
@@ -298,6 +318,7 @@ type TokenOrder = {
 	email?: string;
 	user_id?: string;
 };
+
 type Space = { id: string; title: string; mode: Mode; created_at?: string };
 type Run = {
 	id: string;
@@ -439,6 +460,9 @@ export function Workspace() {
 		address: "",
 	});
 	const [bankAccepted, setBankAccepted] = useState(false);
+	const [bankAccounts, setBankAccounts] = useState(DEFAULT_BANK_ACCOUNTS);
+	const [bankAccountId, setBankAccountId] =
+		useState<BankAccountId>("finom");
 	const [openBankOrder, setOpenBankOrder] = useState("");
 	const [bankOrder, setBankOrder] = useState<null | {
 		id: string;
@@ -566,6 +590,24 @@ export function Workspace() {
 				configured?: boolean;
 				reason?: string;
 			}>(`/api/bank-transfer/orders`);
+			const configResponse = await fetch("/api/bank-transfer/config", { cache: "no-store" });
+			if (configResponse.ok) {
+				const config = await configResponse.json();
+				const available = Array.isArray(config.accounts)
+					? config.accounts.filter(
+							(option: BankAccountOption) =>
+								option.id === "finom" || option.id === "swift",
+						)
+					: [];
+				if (available.length > 0) {
+					setBankAccounts(available);
+					setBankAccountId((current) =>
+						available.some((account: BankAccountOption) => account.id === current)
+							? current
+							: available[0].id,
+					);
+				}
+			}
 			setBankOrders(data.orders ?? []);
 			setBankProfile(data.profile ?? null);
 			setIsAdmin(Boolean(data.isAdmin));
@@ -604,9 +646,11 @@ export function Workspace() {
 				};
 			}>("/api/bank-transfer/orders", {
 				method: "POST",
+				headers: { "x-brenq-account-id": bankAccountId },
 				body: JSON.stringify({
 					eurAmount: amount.value,
 					requestId,
+					accountId: bankAccountId,
 					acceptedTerms: bankAccepted,
 					// Send only the fields of the chosen buyer kind: empty strings
 					// for the other kind fail the server schema (min length) with 400.
@@ -1679,6 +1723,41 @@ export function Workspace() {
 								min={2}
 								max={2500}
 							/>
+							<fieldset className="mt-3">
+								<legend className="text-xs font-bold text-[#b9aee0]">
+									Choose receiving account
+								</legend>
+								<div className="mt-2 grid grid-cols-1 gap-2 text-xs">
+									{bankAccounts.map((bankAccount) => (
+										<label
+											key={bankAccount.id}
+											className={`flex cursor-pointer items-start gap-2 rounded-lg border p-3 ${bankAccountId === bankAccount.id ? "border-[#7c3aed] bg-[#1a1233]" : "border-[#2a1f4d]"}`}
+										>
+											<input
+												type="radio"
+												name="bank-account"
+												value={bankAccount.id}
+												checked={bankAccountId === bankAccount.id}
+												onChange={() => {
+													setBankAccountId(bankAccount.id);
+													setBankOrder(null);
+													setBankRequestId(null);
+												}}
+												className="mt-0.5"
+											/>
+											<span>
+												<span className="block font-bold text-white">{bankAccount.label}</span>
+												<span className="block text-[#b9aee0]">
+													Transfer in {bankAccount.currency} · credit after receipt within {bankAccount.creditDays} business days
+												</span>
+											</span>
+										</label>
+									))}
+								</div>
+								<p className="mt-2 text-[11px] text-[#b9aee0]">
+									Choose SEPA / SEPA Instant for the French account, or SWIFT for the UK account. The confirmed order keeps the selected account.
+								</p>
+							</fieldset>
 							<div className="mt-3 flex gap-2 text-xs">
 								{(["person", "company"] as const).map((k) => (
 									<button
@@ -1752,6 +1831,11 @@ export function Workspace() {
 									</Link>
 								</span>
 							</label>
+							{bankAccountId === "swift" ? (
+								<p className="mt-3 rounded-lg border border-[#2a1f4d] p-3 text-xs text-[#b9aee0]">
+									The SWIFT receiving currency is GBP while the order is priced in EUR. The displayed transfer amount is not an exchange quote: find out the exact GBP amount and charges with your bank before paying. Include the invoice reference; credit is reviewed after the bank confirms receipt.
+								</p>
+							) : null}
 							{orderMsg && (
 								<p className="mt-3 rounded-lg border border-[#1f8a3b] bg-[#0f2e1a] p-3 text-xs text-[#7dffa8]">
 									{orderMsg}

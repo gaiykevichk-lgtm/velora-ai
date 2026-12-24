@@ -1,11 +1,113 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { z } from "zod";
 
 export class BankConfigError extends Error {}
 
 export const BANK_MIN_EUR = 2;
 export const BANK_MAX_EUR = 2500;
+
+export const BANK_ACCOUNTS = {
+	finom: {
+		label: "SEPA / SEPA Instant — FINOM",
+		currency: "EUR",
+		bank: process.env.BANK_FINOM_BANK?.trim() || "FINOM PAYMENTS",
+		country: "France",
+		address: "3 RUE DU VACCARES, NIMES, 30900, FRANCE",
+		iban: process.env.BANK_FINOM_IBAN?.trim() || "FR7630833830000636685777676",
+		bic: process.env.BANK_FINOM_BIC?.trim() || "FNOMFRP2",
+		creditDays: 2,
+	},
+	swift: {
+		label: "SWIFT — The Currency Cloud",
+		currency: "GBP",
+		bank: process.env.BANK_SWIFT_BANK?.trim() || "The Currency Cloud Limited",
+		country: "France",
+		address: "3 RUE DU VACCARES, NIMES, 30900, FRANCE",
+		iban: process.env.BANK_SWIFT_IBAN?.trim() || "GB96TCCL04143488213257",
+		bic: process.env.BANK_SWIFT_BIC?.trim() || "TCCLGB3L",
+		creditDays: 5,
+	},
+} as const;
+export const BANK_ACCOUNT_IDS = ["finom", "swift"] as const;
+export type BankAccountId = (typeof BANK_ACCOUNT_IDS)[number];
+export const DEFAULT_BANK_ACCOUNT_ID: BankAccountId = "finom";
+export const bankAccountSchema = z.enum(BANK_ACCOUNT_IDS);
+export type BankAccount = {
+	id: BankAccountId;
+	label: string;
+	legalName: string;
+	iban: string;
+	bic: string;
+	bank: string;
+	country: string;
+	address: string;
+	currency: string;
+	creditDays: number;
+};
+export function bankAccountFor(
+	accounts: BankAccount[],
+	id: string | null | undefined,
+): BankAccount | null {
+	return accounts.find((account) => account.id === id) ?? null;
+}
+export function bankAccountFromSeller(seller: unknown): BankAccount | null {
+	if (!seller || typeof seller !== "object") return null;
+	const value = seller as Partial<BankAccount>;
+	const parsed = bankAccountSchema.safeParse(value.id);
+	if (!parsed.success) return null;
+	const account = bankAccountFor(
+		BANK_ACCOUNT_IDS.map((id) => ({
+			id,
+			label: BANK_ACCOUNTS[id].label,
+			legalName: value.legalName ?? "",
+			iban: BANK_ACCOUNTS[id].iban,
+			bic: BANK_ACCOUNTS[id].bic,
+			bank: BANK_ACCOUNTS[id].bank,
+			country: BANK_ACCOUNTS[id].country,
+			address: BANK_ACCOUNTS[id].address,
+			currency: BANK_ACCOUNTS[id].currency,
+			creditDays: BANK_ACCOUNTS[id].creditDays,
+		})),
+		parsed.data,
+	);
+	return account && account.iban === value.iban && account.bic === value.bic
+		? account
+		: null;
+}
+// Orders created before the two-account selector used the seller snapshot
+// directly. Keep those documents readable without rewriting their history.
+export function bankAccountFromOrder(seller: unknown): BankAccount | null {
+	const current = bankAccountFromSeller(seller);
+	if (current) return current;
+	if (!seller || typeof seller !== "object") return null;
+	const value = seller as Partial<BankAccount>;
+	if (
+		!value.iban ||
+		!value.bic ||
+		!value.bank ||
+		!value.legalName ||
+		value.currency === "GBP"
+	) return null;
+	const fallback = BANK_ACCOUNTS.finom;
+	return {
+		id: "finom",
+		label: "Bank transfer (EUR)",
+		legalName: value.legalName,
+		iban: value.iban,
+		bic: value.bic,
+		bank: value.bank,
+		country: value.country || "",
+		address: value.address || "",
+		currency: "EUR",
+		creditDays: fallback.creditDays,
+	};
+}
+
+export function orderTransferCurrency(seller: unknown) {
+	return bankAccountFromOrder(seller)?.currency ?? "EUR";
+}
 
 // Final purchase terms frozen into every bank-transfer order. Kept in code so a
 // missing BANK_TERMS_TEXT variable can no longer ship a draft placeholder.
@@ -16,21 +118,32 @@ export const FINAL_BANK_TERMS_TEXT =
 	"Tokens are platform usage units: they are not money, cannot be transferred or withdrawn, and do not create a subscription. " +
 	"Mandatory French and EU consumer rights, including the statutory 14-day withdrawal right for distance purchases, are not limited by these terms. " +
 	"Unused tokens can be refunded to the original paying account within 30 calendar days of purchase; after that period unused tokens remain usable for the full validity period. " +
-	"The seller is BRENQ SAS (placeholder), Paris, France (registration details to be confirmed).";
+	"The seller is BRENQ (registered seller details to be confirmed).";
 
 export function bankConfig() {
-	const seller = {
-		legalName: process.env.BANK_SELLER_NAME?.trim() ?? "",
-		iban: (process.env.BANK_SELLER_IBAN ?? "")
-			.replace(/\s+/g, "")
-			.toUpperCase(),
-		bic: (process.env.BANK_SELLER_BIC ?? "").replace(/\s+/g, "").toUpperCase(),
-		bank: process.env.BANK_SELLER_BANK?.trim() ?? "",
-		country: process.env.BANK_SELLER_COUNTRY?.trim() ?? "",
-		address: process.env.BANK_SELLER_ADDRESS?.trim() ?? "",
-	};
+	const legalName = process.env.BANK_SELLER_NAME?.trim() ?? "";
+	const accounts = BANK_ACCOUNT_IDS.map((id) => {
+		const account = BANK_ACCOUNTS[id];
+		const iban = account.iban.replace(/\s+/g, "").toUpperCase();
+		const bic = account.bic.replace(/\s+/g, "").toUpperCase();
+		if (!ibanBasics(iban).ok)
+			throw new BankConfigError(`The ${id} bank account IBAN is invalid.`);
+		return {
+			id,
+			label: account.label,
+			legalName,
+			iban,
+			bic,
+			bank: account.bank,
+			country: account.country,
+			address: account.address,
+			currency: account.currency,
+			creditDays: account.creditDays,
+		};
+	});
+	const seller = accounts[0];
 	const termsVersion =
-		process.env.BANK_TERMS_VERSION?.trim() || "2026-10-29-v1";
+		process.env.BANK_TERMS_VERSION?.trim() || "2026-12-24-v1";
 	const termsText =
 		process.env.BANK_TERMS_TEXT?.trim() || FINAL_BANK_TERMS_TEXT;
 	const validityMonths = Number(process.env.BANK_TOKEN_VALIDITY_MONTHS ?? "12");
@@ -38,11 +151,6 @@ export function bankConfig() {
 	if (
 		!process.env.DATABASE_URL ||
 		!seller.legalName ||
-		!seller.iban ||
-		!seller.bic ||
-		!seller.bank ||
-		!seller.country ||
-		!seller.address ||
 		!Number.isInteger(validityMonths) ||
 		validityMonths < 1 ||
 		validityMonths > 24 ||
@@ -51,9 +159,11 @@ export function bankConfig() {
 		creditDays > 30
 	)
 		throw new BankConfigError("Bank transfer details are not configured yet.");
+	const sellerBank = accounts[0];
 	return {
 		enabled: process.env.BANK_TRANSFER_ENABLED === "true",
-		seller,
+		seller: sellerBank,
+		accounts,
 		termsVersion,
 		termsText,
 		validityMonths,
@@ -62,6 +172,27 @@ export function bankConfig() {
 			process.env.BANK_EVIDENCE_DIR?.trim() ||
 			"/home/user/brenq-ai/.bank-evidence",
 	};
+}
+
+type BankTerms = Pick<ReturnType<typeof bankConfig>, "termsText" | "termsVersion" | "validityMonths">;
+export function bankTermsFor(account: BankAccount, cfg: BankTerms) {
+	const days = account.creditDays;
+	return cfg.termsText
+		.replace(
+			/within \d+ business days after the transfer is received/,
+			`within ${days} business days after the transfer is received`,
+		)
+		.replace(
+			/Credited tokens are valid for (\d+) months from the credit date\./,
+			(_match, months: string) =>
+				`Credited tokens are valid for ${cfg.validityMonths} months from the credit date.`,
+		);
+}
+
+export function bankTermsVersionFor(account: BankAccount, cfg: BankTerms) {
+	return account.currency === "EUR"
+		? cfg.termsVersion
+		: `${cfg.termsVersion}-swift-gbp`;
 }
 
 // Accounting dates are shown in Paris time with its zone, never in server or UTC time.
@@ -205,9 +336,10 @@ export function mailText(
 	return [
 		`${order.seller.legalName} accepted order ${order.publicNumber}.`,
 		`Prepaid package of ${order.tokens.toLocaleString("en-US")} tokens for BRENQ AI services, ${order.eur} EUR.`,
+		`Receiving account: ${order.seller.label ?? "Bank transfer"}. Transfer currency: ${order.seller.currency ?? "EUR"}.`,
 		`Recipient: ${order.seller.legalName}, IBAN ${order.seller.iban}, BIC ${order.seller.bic}, ${order.seller.bank}.`,
-		`Bank address: ${order.seller.address ?? ""}. Currency: EUR. Amount: ${order.eur.toFixed(2)} EUR.`,
-		`Payment reference: Invoice ${order.invoiceNumber ?? order.publicNumber}. Transfer the exact amount from the buyer account.`,
+		`Bank address: ${order.seller.address ?? ""}. Amount to transfer: ${order.eur.toFixed(2)} ${order.seller.currency ?? "EUR"}.`,
+		`Payment reference: Invoice ${order.invoiceNumber ?? order.publicNumber}. Include the reference so the transfer can be matched to this order.`,
 		`Tokens are usage units of the service; this is not an order for specific videos or images. Tokens are credited after receipt, within ${order.creditDays} business days of arrival.`,
 		`Manage the order: ${origin}/studio?topup=open&bankOrder=${order.publicNumber}`,
 	].join("\n");

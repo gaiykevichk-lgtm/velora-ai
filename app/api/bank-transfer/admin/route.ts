@@ -8,6 +8,7 @@ import { dbAsync } from "@/lib/db";
 import { failure } from "@/lib/api";
 import {
 	audit,
+	bankAccountFromOrder,
 	bankConfig,
 	nextBankStatus,
 	buildOrderDossier,
@@ -17,7 +18,7 @@ import { refreshEmailStatuses } from "@/lib/email-log";
 import { grantTokens } from "@/lib/tokens";
 
 export const runtime = "nodejs";
-const paymentSchema = z.object({
+const paymentBase = {
 	orderId: z.string().uuid(),
 	senderName: z.string().min(2).max(200),
 	amount: z.number().positive().max(100000),
@@ -27,6 +28,10 @@ const paymentSchema = z.object({
 	paymentRef: z.string().max(200),
 	matchBasis: z.string().min(5).max(2000),
 	idempotencyKey: z.string().uuid().optional(),
+};
+const paymentSchema = z.object(paymentBase);
+const swiftPaymentSchema = z.object(paymentBase).extend({
+	orderCurrencyAmount: z.number().positive().max(100000000).optional(),
 });
 const markSchema = z.object({
 	orderId: z.string().uuid(),
@@ -187,7 +192,7 @@ export async function POST(req: NextRequest) {
 			}
 		}
 		if (action === "payment") {
-			const parsed = paymentSchema.safeParse(
+			const parsed = swiftPaymentSchema.safeParse(
 				await req.json().catch(() => null),
 			);
 			if (!parsed.success)
@@ -211,9 +216,8 @@ export async function POST(req: NextRequest) {
 					duplicate: true,
 				});
 			}
-			const order = (
-				await pool.query("SELECT * FROM bank_orders WHERE id=$1", [p.orderId])
-			).rows[0];
+			const foundOrder = await pool.query("SELECT * FROM bank_orders WHERE id=$1", [p.orderId]);
+			const order = foundOrder.rows[0];
 			if (!order)
 				return NextResponse.json(
 					{ error: "Order not found." },
@@ -233,6 +237,18 @@ export async function POST(req: NextRequest) {
 					{ error: "Received date is invalid." },
 					{ status: 400 },
 				);
+			const receiver = bankAccountFromOrder(order.seller);
+			const transferCurrency = receiver?.currency ?? "EUR";
+			if (
+				(transferCurrency === "EUR" && p.currency !== "EUR") ||
+				(transferCurrency === "GBP" && p.currency !== "GBP") ||
+				!receiver
+			)
+				return NextResponse.json(
+					{ error: `Record the incoming payment in ${transferCurrency}, as shown on this order.` },
+					{ status: 400 },
+				);
+			const orderCurrencyAmount = p.orderCurrencyAmount ?? p.amount;
 			const cents = eurToCents(p.amount);
 			const client = await (pool as any).connect();
 			let payment: any;
@@ -251,6 +267,11 @@ export async function POST(req: NextRequest) {
 					throw Object.assign(new Error("Order is already credited."), {
 						status: 409,
 					});
+				if (current.status === "review")
+					throw Object.assign(
+						new Error("This order is on review. Clear review before recording the receipt."),
+						{ status: 409 },
+					);
 				await client
 					.query(
 						"INSERT INTO bank_payments (id,order_id,sender_name,amount_cents,currency,received_date,bank_ref,payment_ref,match_basis,decided_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
@@ -284,28 +305,40 @@ export async function POST(req: NextRequest) {
 						p.orderId,
 						JSON.stringify({
 							cents,
+								currency: p.currency,
+								orderCurrencyAmount,
 							ref: p.bankRef ?? null,
 							basis: p.matchBasis.slice(0, 200),
 						}),
 					],
 				);
 				const all = await client.query(
-					"SELECT amount_cents FROM bank_payments WHERE order_id=$1",
+					"SELECT amount_cents,currency FROM bank_payments WHERE order_id=$1",
 					[p.orderId],
 				);
 				const paidCents = all.rows.reduce(
-					(n: number, r: any) => n + Number(r.amount_cents),
+					(n: number, r: any) =>
+						n + Number(r.amount_cents) * (r.currency === p.currency ? 1 : 0),
 					0,
 				);
+				const missingCurrency = all.rows.some(
+					(r: any) => r.currency !== p.currency,
+				);
 				const full = paidCents >= Number(current.eur_amount) * 100;
+				if (p.currency === "GBP" && orderCurrencyAmount !== Number(current.eur_amount))
+					await audit(client, p.orderId, admin.email, "swift.amount_difference", {
+						orderEur: Number(current.eur_amount),
+						reviewedEurEquivalent: orderCurrencyAmount,
+						receivedGbp: p.amount,
+					});
 				// Manual confirmation only; a payment record never credits by itself.
 				const next =
-					p.currency !== "EUR" || !full
+					missingCurrency || !full
 						? "review"
 						: nextBankStatus(
 								current.status,
-								paidCents,
-								Number(current.eur_amount) * 100,
+								100,
+								100,
 							);
 				await client.query(
 					"UPDATE bank_orders SET status=$2,updated_at=now() WHERE id=$1",
@@ -313,6 +346,7 @@ export async function POST(req: NextRequest) {
 				);
 				await audit(client, p.orderId, admin.email, "payment.recorded", {
 					cents,
+					orderCurrencyAmount,
 					full,
 					currency: p.currency,
 				});
@@ -353,13 +387,19 @@ export async function POST(req: NextRequest) {
 						status: 409,
 					});
 				const paid = await client.query(
-					"SELECT COALESCE(SUM(amount_cents),0)::int AS paid,CASE WHEN COUNT(*) FILTER (WHERE currency<>'EUR')>0 THEN true ELSE false END AS nonEur FROM bank_payments WHERE order_id=$1",
+					"SELECT MIN(currency)::text AS currency,COALESCE(SUM(amount_cents),0)::int AS paid,COUNT(*)::int AS count FROM bank_payments WHERE order_id=$1",
 					[parsed.data.orderId],
 				);
 				const paidCents = Number(paid.rows[0].paid);
-				if (paid.rows[0].nonEur || paidCents <= 0)
+				const transferCurrency = bankAccountFromOrder(order.seller)?.currency ?? "EUR";
+				if (paid.rows[0].count > 0 && (paid.rows[0].currency !== transferCurrency || Number(paid.rows[0].count) !== 1))
 					throw Object.assign(
-						new Error("A recorded EUR receipt is required before crediting."),
+						new Error(`This order needs one recorded ${transferCurrency} receipt before crediting. Review existing receipts first.`),
+						{ status: 409 },
+					);
+				if (paidCents <= 0)
+					throw Object.assign(
+						new Error(`A recorded ${transferCurrency} receipt is required before crediting.`),
 						{ status: 409 },
 					);
 				// Credit by the actually received amount: a partial or overpaid
@@ -453,7 +493,7 @@ export async function POST(req: NextRequest) {
 						randomUUID(),
 						parsed.data.orderId,
 						receiptNo,
-						JSON.stringify({ paidCents, by: admin.email }),
+						JSON.stringify({ paidCents, paidCurrency: transferCurrency, by: admin.email }),
 					],
 				);
 				await audit(
@@ -463,9 +503,10 @@ export async function POST(req: NextRequest) {
 					"order.credited",
 					{
 						tokens,
-						receivedEur: Math.floor(paidCents / 100),
+						received: paidCents / 100,
+						paidCurrency: transferCurrency,
 						orderedEur: Number(order.eur_amount),
-						adjusted: paidCents !== Number(order.eur_amount) * 100,
+						adjusted: transferCurrency === "EUR" && paidCents !== Number(order.eur_amount) * 100,
 						note: parsed.data.note,
 					},
 				);

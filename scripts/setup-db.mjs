@@ -52,6 +52,9 @@ CREATE TABLE IF NOT EXISTS payment_events (event_id text PRIMARY KEY, order_id u
 	await pool.query(
 		"ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified boolean NOT NULL DEFAULT false",
 	);
+	await pool.query(
+		"ALTER TABLE bank_payments ADD COLUMN IF NOT EXISTS currency text NOT NULL DEFAULT 'EUR'",
+	);
 	await pool.query("ALTER TABLE users ALTER COLUMN tokens SET DEFAULT 0");
 	console.log("Schema ready");
 } finally {

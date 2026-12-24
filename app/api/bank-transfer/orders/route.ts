@@ -13,7 +13,15 @@ import {
 	BANK_MIN_EUR,
 	amountToTokens,
 	audit,
+	bankAccountFromOrder,
+	bankAccountFromSeller,
 	bankConfig,
+	bankAccountFor,
+	bankAccountSchema,
+	bankTermsFor,
+	bankTermsVersionFor,
+	DEFAULT_BANK_ACCOUNT_ID,
+	type BankAccount,
 	buyerProfileSchema,
 	buyerComplete,
 	mailText,
@@ -38,6 +46,7 @@ const createSchema = z.object({
 	eurAmount: z.number().int().min(BANK_MIN_EUR).max(BANK_MAX_EUR),
 	requestId: z.string().uuid(),
 	buyer: buyerSchema,
+	accountId: bankAccountSchema.default(DEFAULT_BANK_ACCOUNT_ID),
 	acceptedTerms: z.literal(true),
 });
 const CONSENT_TEXT =
@@ -48,6 +57,7 @@ function docPdf(
 	docNumber: string,
 	order: any,
 	cfg: ReturnType<typeof bankConfig>,
+	account: BankAccount,
 ) {
 	const b = order.buyer as Record<string, string>;
 	const buyerLine =
@@ -60,10 +70,11 @@ function docPdf(
 		`Buyer: ${buyerLine} <${order.email}>`,
 		`Order: ${order.public_number}, confirmed ${new Date(order.confirmed_at).toISOString()}`,
 		`Prepaid package of ${Number(order.tokens).toLocaleString("en-US")} tokens for BRENQ AI services, ${order.eur_amount} EUR.`,
-		`Recipient: ${cfg.seller.legalName}, IBAN ${cfg.seller.iban}, BIC ${cfg.seller.bic}, ${cfg.seller.bank}.`,
+		`Recipient: ${account.legalName}, IBAN ${account.iban}, BIC ${account.bic}, ${account.bank}.`,
+		`Receiving account: ${account.label}. Payment currency: ${account.currency}.`,
 		`Payment reference: Invoice ${order.invoice_number ?? order.public_number}.`,
-		`Currency: EUR. Amount: ${Number(order.eur_amount).toFixed(2)} EUR.`,
-		`Validity: ${cfg.validityMonths} months from crediting. Credit after receipt within ${cfg.creditDays} business days.`,
+		`Price: ${Number(order.eur_amount).toFixed(2)} EUR. Amount to transfer: ${Number(order.eur_amount).toFixed(2)} ${account.currency}.`,
+		`Validity: ${cfg.validityMonths} months from crediting. Credit after receipt within ${account.creditDays} business days.`,
 		`Terms ${order.terms_version}. Tokens are service usage units, not money and not transferable.`,
 	]);
 }
@@ -79,7 +90,7 @@ async function sendOrderMail(order: any, origin: string) {
 			eur: Number(order.eur_amount),
 			tokens: Number(order.tokens),
 			seller: order.seller,
-			creditDays: Number(process.env.BANK_CREDIT_DAYS_AFTER_RECEIPT ?? "2"),
+			creditDays: Number(order.seller.creditDays ?? process.env.BANK_CREDIT_DAYS_AFTER_RECEIPT ?? "2"),
 		},
 		origin,
 	);
@@ -125,9 +136,9 @@ async function sendOrderMail(order: any, origin: string) {
 export async function POST(req: NextRequest) {
 	try {
 		const cfg = bankConfig();
-		const account = await user();
-		if (!account) return unauthorized();
-		if (!account.email_verified)
+		const userAccount = await user();
+		if (!userAccount) return unauthorized();
+		if (!userAccount.email_verified)
 			return NextResponse.json(
 				{
 					error: "Confirm your email before ordering.",
@@ -148,13 +159,31 @@ export async function POST(req: NextRequest) {
 				{ error: "Check the amount, buyer details and terms acceptance." },
 				{ status: 400 },
 			);
-		const profile = buyerProfileSchema(parsed.data.buyer);
+		const { eurAmount, requestId, buyer } = parsed.data;
+		const accountHeader = req.headers.get("x-brenq-account-id");
+		const requestedAccountId = accountHeader
+			? bankAccountSchema.safeParse(accountHeader).success
+				? accountHeader
+				: "unavailable"
+			: parsed.data.accountId;
+		const receiver = bankAccountFor(cfg.accounts, requestedAccountId);
+		if (!receiver)
+			return NextResponse.json(
+				{ error: "Choose an available bank account." },
+				{ status: 400 },
+			);
+		const profile = buyerProfileSchema({
+			...buyer,
+			email: buyer.email.trim(),
+			country: buyer.country.trim(),
+			address: buyer.address.trim(),
+		});
 		if (!profile || !buyerComplete(profile))
 			return NextResponse.json(
 				{ error: "Complete all buyer fields for the invoice." },
 				{ status: 400 },
 			);
-		if (profile.email.toLowerCase() !== account.email.toLowerCase())
+		if (profile.email.toLowerCase() !== userAccount.email.toLowerCase())
 			return NextResponse.json(
 				{ error: "Buyer email must match the account email." },
 				{ status: 400 },
@@ -164,14 +193,14 @@ export async function POST(req: NextRequest) {
 			throw new Error("Bank transfer orders require persistent PostgreSQL.");
 		const existing = await pool.query(
 			"SELECT id FROM bank_order_events WHERE id=$1",
-			[parsed.data.requestId],
+			[requestId],
 		);
-		const tokens = amountToTokens(parsed.data.eurAmount);
+		const tokens = amountToTokens(eurAmount);
 		const year = new Date().getUTCFullYear();
 		if (!existing.rowCount) {
 			const recent = await pool.query(
 				"SELECT count(*)::int AS count FROM bank_orders WHERE user_id=$1 AND confirmed_at>now()-interval '1 hour'",
-				[account.id],
+				[userAccount.id],
 			);
 			if (recent.rows[0].count >= 10)
 				return NextResponse.json(
@@ -181,11 +210,12 @@ export async function POST(req: NextRequest) {
 		}
 		const client = await (pool as any).connect();
 		let order: any;
+		let dedupeConflict = false;
 		try {
 			await client.query("BEGIN");
 			const dedupe = await client.query(
 				"SELECT order_id FROM bank_order_events WHERE id=$1",
-				[parsed.data.requestId],
+				[requestId],
 			);
 			if (dedupe.rows[0]) {
 				const prev = await client.query(
@@ -193,6 +223,17 @@ export async function POST(req: NextRequest) {
 					[dedupe.rows[0].order_id],
 				);
 				order = prev.rows[0];
+				if (!order || order.user_id !== userAccount.id)
+					throw Object.assign(new Error("Order not found."), { status: 404 });
+				if (order.seller?.id !== receiver.id) {
+					dedupeConflict = true;
+				} else {
+					const invoiceDocument = await client.query(
+						"SELECT doc_number FROM bank_order_documents WHERE order_id=$1 AND kind='invoice' ORDER BY created_at LIMIT 1",
+						[order.id],
+					);
+					order.invoice_number = invoiceDocument.rows[0]?.doc_number ?? order.public_number;
+				}
 			} else {
 				const seq = await client.query(
 					"INSERT INTO bank_seq (year,last_no) VALUES ($1,1) ON CONFLICT (year) DO UPDATE SET last_no=bank_seq.last_no+1 RETURNING last_no",
@@ -200,40 +241,43 @@ export async function POST(req: NextRequest) {
 				);
 				const publicNumber = `VEL-${year}-${String(seq.rows[0].last_no).padStart(6, "0")}`;
 				const id = randomUUID();
-				const seller = { ...cfg.seller };
+				const seller = { ...receiver };
+				const termsText = bankTermsFor(receiver, cfg);
+				const termsVersion = bankTermsVersionFor(receiver, cfg);
 				const description = `Prepaid package of ${tokens.toLocaleString("en-US")} tokens for BRENQ AI services`;
 				await client.query(
 					"INSERT INTO bank_orders (id,public_number,user_id,email,eur_amount,tokens,buyer,seller,description,terms_version,terms_text,consent_text) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
 					[
 						id,
 						publicNumber,
-						account.id,
-						account.email,
-						parsed.data.eurAmount,
+						userAccount.id,
+						userAccount.email,
+						eurAmount,
 						tokens,
 						JSON.stringify(profile),
 						JSON.stringify(seller),
 						description,
-						cfg.termsVersion,
-						cfg.termsText,
+						termsVersion,
+						termsText,
 						CONSENT_TEXT,
 					],
 				);
 				await client.query(
 					"INSERT INTO bank_order_events (id,order_id,kind,payload) VALUES ($1,$2,'order.confirmed',$3)",
 					[
-						parsed.data.requestId,
+						requestId,
 						id,
 						JSON.stringify({
-							eur: parsed.data.eurAmount,
+							eur: eurAmount,
 							tokens,
 							buyer: profile,
+							accountId: receiver.id,
 						}),
 					],
 				);
 				await client.query(
 					"INSERT INTO bank_buyers (user_id,profile) VALUES ($1,$2) ON CONFLICT (user_id) DO UPDATE SET profile=$2,updated_at=now()",
-					[account.id, JSON.stringify(profile)],
+					[userAccount.id, JSON.stringify(profile)],
 				);
 				for (const [kind, prefix] of [
 					["confirmation", "OC"],
@@ -247,7 +291,7 @@ export async function POST(req: NextRequest) {
 							id,
 							kind,
 							docNumber,
-							JSON.stringify({ tokens, eur: parsed.data.eurAmount }),
+							JSON.stringify({ tokens, eur: eurAmount, accountId: receiver.id }),
 						],
 					);
 				}
@@ -256,19 +300,25 @@ export async function POST(req: NextRequest) {
 					[id],
 				);
 				order = rows.rows[0];
-				await audit(client, id, account.email, "order.confirmed", {
+				await audit(client, id, userAccount.email, "order.confirmed", {
 					publicNumber,
-					eur: parsed.data.eurAmount,
+					eur: eurAmount,
 					tokens,
+					accountId: receiver.id,
 				});
 			}
-			await client.query("COMMIT");
+			if (dedupeConflict) await client.query("ROLLBACK");
+			else await client.query("COMMIT");
 		} catch (e) {
-			await client.query("ROLLBACK");
 			throw e;
 		} finally {
 			client.release();
 		}
+		if (dedupeConflict)
+			return NextResponse.json(
+				{ error: "This order already uses a different bank account." },
+				{ status: 409 },
+			);
 		const origin = new URL(process.env.APP_BASE_URL!).origin;
 		const invoiceRow = (
 			await pool.query(
@@ -295,11 +345,15 @@ export async function POST(req: NextRequest) {
 				state: mailRow.state,
 				error: mailRow.error,
 			});
+		const savedAccount = bankAccountFromOrder(order.seller);
+		if (!savedAccount)
+			throw new Error("The selected bank account is missing from this order.");
 		const pdf = docPdf(
 			"Order confirmation",
 			`${order.public_number}`,
 			order,
 			cfg,
+			savedAccount,
 		);
 		const dir = join(cfg.evidenceDir, order.id);
 		await mkdir(dir, { recursive: true });
@@ -323,14 +377,7 @@ export async function POST(req: NextRequest) {
 					tokens: Number(order.tokens),
 					status: order.status,
 					buyer: order.buyer,
-					seller: {
-						legalName: cfg.seller.legalName,
-						iban: cfg.seller.iban,
-						bic: cfg.seller.bic,
-						bank: cfg.seller.bank,
-						address: cfg.seller.address,
-						country: cfg.seller.country,
-					},
+					seller: savedAccount,
 					invoiceNumber: order.invoice_number,
 					mailSent: mail.sent,
 				},

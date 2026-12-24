@@ -13,7 +13,7 @@ test("credited full EUR payment shows true paid amount and bank reference", () =
 			payment(1000),
 			payment(1200),
 		]),
-		{ paid: true, paidCents: 2200, refs: ["bank-ref", "bank-ref"] },
+		{ paid: true, receiptPaid: true, paidCents: 2200, refs: ["bank-ref", "bank-ref"] },
 	);
 });
 test("pending, partial, absent and non-EUR payments never claim paid", () => {
@@ -24,4 +24,13 @@ test("pending, partial, absent and non-EUR payments never claim paid", () => {
 		[{ status: "credited", eur_amount: 20 }, [payment(2000, "USD")]],
 	])
 		assert.equal(bankInvoicePayment(order, payments).paid, false);
+});
+
+test("credited GBP order reads as paid only with its selected account receipts", () => {
+	const order = { status: "credited", eur_amount: 20, seller: { currency: "GBP" } };
+	const receipt = bankInvoicePayment(order, [payment(2000, "GBP")]);
+	assert.equal(receipt.paid, false);
+	assert.equal(receipt.receiptPaid, true);
+	assert.equal(receipt.paidCents, 2000);
+	assert.equal(bankInvoicePayment(order, [payment(2000, "EUR")]).receiptPaid, false);
 });

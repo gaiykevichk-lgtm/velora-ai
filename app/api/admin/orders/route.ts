@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
 			);
 		const pool = await dbAsync();
 		const bank = await pool.query(
-			`SELECT o.id,o.public_number AS number,o.confirmed_at AS date,o.email,
+			`SELECT o.id,o.public_number AS number,o.confirmed_at AS date,o.email,o.seller,
 				COALESCE(o.buyer->>'fullName',o.buyer->>'legalName','') AS customer,
 				o.eur_amount AS ordered_eur,o.tokens AS ordered_tokens,
 				COALESCE(o.credited_tokens,0) AS credited_tokens,o.status,
@@ -40,6 +40,7 @@ export async function GET(req: NextRequest) {
 				customer: o.customer || o.email,
 				email: o.email,
 				method: "Bank Transfer",
+				seller: o.seller,
 				orderedEur: Number(o.ordered_eur),
 				receivedEur: Number(o.received_cents) / 100,
 				tokensOrdered: Number(o.ordered_tokens),

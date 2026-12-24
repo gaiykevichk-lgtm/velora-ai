@@ -5,7 +5,12 @@ import {
 	BANK_MAX_EUR,
 	BANK_MIN_EUR,
 	amountToTokens,
+	bankAccountFor,
+	bankAccountFromOrder,
+	bankAccountFromSeller,
 	bankConfig,
+	bankTermsFor,
+	bankTermsVersionFor,
 	buyerComplete,
 	buyerProfileSchema,
 	ibanBasics,
@@ -76,6 +81,31 @@ test("order mail carries reference, exact amount and credit window", () => {
 	);
 });
 
+test("SWIFT mail keeps the order price separate from the GBP amount to transfer", () => {
+	const body = mailText(
+		{
+			publicNumber: "VEL-2026-000124",
+			eur: 20,
+			tokens: 2000,
+			invoiceNumber: "INV-2026-000124",
+			seller: {
+				label: "SWIFT — The Currency Cloud",
+				legalName: "BRENQ",
+				iban: "GB96TCCL04143488213257",
+				bic: "TCCLGB3L",
+				bank: "The Currency Cloud Limited",
+				currency: "GBP",
+				address: "3 RUE DU VACCARES, NIMES, 30900, FRANCE",
+			},
+			creditDays: 5,
+		},
+		"https://brenqai.com",
+	);
+	assert.match(body, /Receiving account: SWIFT — The Currency Cloud\. Transfer currency: GBP\./);
+	assert.match(body, /Amount to transfer: 20\.00 GBP/);
+	assert.match(body, /within 5 business days/);
+});
+
 test("partial totals accumulate and only a full receipt leaves review", () => {
 	assert.equal(nextBankStatus("confirmed", 500, 2000), "partial");
 	assert.equal(nextBankStatus("partial", 1500, 2000), "partial");
@@ -99,6 +129,70 @@ test("bank config is explicit draft until real details are set", () => {
 	assert.throws(() => bankConfig(), /Bank transfer details/);
 });
 
+test("two recipient accounts retain their own currency, bank and credit terms", () => {
+	const previous = { ...process.env };
+	try {
+		Object.assign(process.env, {
+			DATABASE_URL: "postgresql://example.invalid/test",
+			BANK_SELLER_NAME: "BRENQ",
+			BANK_TERMS_TEXT: "",
+			BANK_TERMS_VERSION: "",
+			BANK_TOKEN_VALIDITY_MONTHS: "9",
+		});
+		const cfg = bankConfig();
+		assert.equal(cfg.accounts.length, 2);
+		const finom = bankAccountFor(cfg.accounts, "finom");
+		const swift = bankAccountFor(cfg.accounts, "swift");
+		assert.ok(ibanBasics(finom.iban).ok && ibanBasics(swift.iban).ok);
+		assert.deepEqual(
+			{
+				holder: finom.legalName,
+				currency: finom.currency,
+				iban: finom.iban,
+				bic: finom.bic,
+				bank: finom.bank,
+				country: finom.country,
+				address: finom.address,
+				creditDays: finom.creditDays,
+			},
+			{
+				holder: "BRENQ",
+				currency: "EUR",
+				iban: "FR7630833830000636685777676",
+				bic: "FNOMFRP2",
+				bank: "FINOM PAYMENTS",
+				country: "France",
+				address: "3 RUE DU VACCARES, NIMES, 30900, FRANCE",
+				creditDays: 2,
+			},
+		);
+		assert.deepEqual(
+			[swift.currency, swift.iban, swift.bic, swift.bank, swift.creditDays],
+			["GBP", "GB96TCCL04143488213257", "TCCLGB3L", "The Currency Cloud Limited", 5],
+		);
+		assert.equal(bankAccountFor(cfg.accounts, "other"), null);
+		assert.ok(bankAccountFromSeller({ ...swift }));
+		assert.equal(bankAccountFromSeller({ ...swift, iban: finom.iban }), null);
+		assert.equal(cfg.termsVersion, "2026-12-24-v1");
+		assert.ok(!cfg.termsText.includes("placeholder"));
+		assert.match(bankTermsVersionFor(swift, cfg), /swift-gbp/);
+		assert.match(bankTermsFor(swift, cfg), /within 5 business days[\s\S]*valid for 9 months/);
+		assert.match(bankTermsFor(finom, cfg), /within 2 business days[\s\S]*valid for 9 months/);
+		const legacy = {
+			legalName: "Seller",
+			iban: "EE327777000167879385",
+			bic: "LHVBEE22",
+			bank: "AS LHV Pank",
+			address: "Tallinn",
+		};
+		assert.equal(bankAccountFromSeller(legacy), null);
+		assert.equal(bankAccountFromOrder(legacy).iban, legacy.iban);
+		assert.equal(bankAccountFromOrder({ iban: finom.iban }), null);
+	} finally {
+		process.env = previous;
+	}
+});
+
 test("routes enforce buyer auth, verified email, admin-only decisions and evidence limits", () => {
 	const orders = readFileSync("app/api/bank-transfer/orders/route.ts", "utf8");
 	assert.match(orders, /email_verified/);
@@ -107,11 +201,16 @@ test("routes enforce buyer auth, verified email, admin-only decisions and eviden
 	assert.match(orders, /ON CONFLICT \(order_id\) DO NOTHING/);
 	assert.match(orders, /acceptedTerms/);
 	assert.match(orders, /BANK_MAX_EUR/);
+	assert.match(orders, /bankAccountFor\(cfg\.accounts, requestedAccountId\)/);
+	assert.match(orders, /userAccount\.id,\s*userAccount\.email,/);
+	assert.doesNotMatch(orders, /account\.id,\s*account\.email,/);
+	assert.match(orders, /bankTermsFor\(receiver, cfg\)/);
+	assert.match(orders, /dedupeConflict/);
 	const admin = readFileSync("app/api/bank-transfer/admin/route.ts", "utf8");
 	assert.match(admin, /adminUser/);
 	assert.match(admin, /FOR UPDATE/);
 	assert.match(admin, /Order is already credited/);
-	assert.match(admin, /A recorded EUR receipt is required/);
+	assert.match(admin, /A recorded \$\{transferCurrency\} receipt is required/);
 	assert.match(admin, /token_transactions/);
 	assert.match(admin, /payment\.recorded/);
 	assert.match(admin, /order\.credited/);
@@ -146,6 +245,9 @@ test("routes enforce buyer auth, verified email, admin-only decisions and eviden
 	assert.match(ui, /min=\{2\}[\s\S]*max=\{2500\}/);
 	assert.match(ui, /IBAN:/);
 	assert.match(ui, /BankOrderDetails/);
+	assert.match(ui, /Choose receiving account/);
+	assert.match(ui, /Choose SEPA \/ SEPA Instant/);
+	assert.match(ui, /not an exchange quote/);
 	assert.match(ui, /BankTermsLine/);
 	assert.match(
 		readFileSync("lib/bank-transfer.ts", "utf8"),

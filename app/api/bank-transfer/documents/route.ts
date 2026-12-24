@@ -7,8 +7,10 @@ import { dbAsync } from "@/lib/db";
 import { failure, unauthorized } from "@/lib/api";
 import {
 	bankConfig,
+	bankAccountFromOrder,
 	formatParisDate,
 	formatParisDateTime,
+	orderTransferCurrency,
 	textPdf,
 } from "@/lib/bank-transfer";
 import { COMPANY } from "@/lib/company";
@@ -42,6 +44,7 @@ export async function GET(req: NextRequest) {
 				return NextResponse.json({ error: "Not found." }, { status: 404 });
 			const b = row.buyer as Record<string, string>;
 			const sl = row.seller as Record<string, string>;
+			const receiver = bankAccountFromOrder(row.seller);
 			const buyerName =
 				row.buyer.kind === "company"
 					? `${b.legalName}, reg. ${b.regNumber}`
@@ -55,7 +58,8 @@ export async function GET(req: NextRequest) {
 							)
 						).rows
 					: [];
-			const { paid, paidCents, refs } = bankInvoicePayment(row, payments);
+			const { receiptPaid: paid, paidCents, refs } = bankInvoicePayment(row, payments);
+			const transferCurrency = orderTransferCurrency(row.seller);
 			// Payment Confirmation: order date and credit date are separate facts.
 			// The credit date comes from the stored credit event, never from the order.
 			const creditedAt =
@@ -69,7 +73,7 @@ export async function GET(req: NextRequest) {
 					: null;
 			const shownTokens = Number(row.credited_tokens ?? row.tokens);
 			const shownAmount = paid ? paidCents / 100 : Number(row.eur_amount);
-			const pdf = row.kind === "invoice" ? await invoicePdf({number:row.doc_number,date:new Date(row.confirmed_at).toISOString().slice(0,10),email:row.email,buyerName,method:"Bank transfer",reference:refs.join(", "),amount:shownAmount,tokens:shownTokens,paid,totalPaid:paidCents/100,status:row.status === "credited" ? "Review" : row.status}) : textPdf(`${row.kind} ${row.doc_number}`, [
+			const pdf = row.kind === "invoice" ? await invoicePdf({number:row.doc_number,date:new Date(row.confirmed_at).toISOString().slice(0,10),email:row.email,buyerName,method:receiver?.label ?? "Bank transfer",reference:refs.join(", "),amount:shownAmount,tokens:shownTokens,paid,totalPaid:paidCents/100,status:row.status === "credited" ? "Review" : row.status,currency:transferCurrency}) : textPdf(`${row.kind} ${row.doc_number}`, [
 				`${String(row.kind).toUpperCase()} ${row.doc_number}`,
 				...(row.kind === "receipt"
 					? [
@@ -85,10 +89,14 @@ export async function GET(req: NextRequest) {
 				`Item: Prepaid BRENQ AI tokens (usage units for AI generation)`,
 				`Quantity: ${shownTokens.toLocaleString("en-US")} tokens   Amount: ${shownAmount.toFixed(2)} EUR`,
 				`Payment method: Bank transfer`,
+				...(receiver ? [`Receiving account: ${receiver.label}. Payment currency: ${transferCurrency}.`] : []),
+				...(transferCurrency !== "EUR"
+					? [`Transfer amount: ${Number(row.eur_amount).toFixed(2)} ${transferCurrency} (order price ${shownAmount.toFixed(2)} EUR).`]
+					: []),
 				...(paid
 					? [
 							`Status: Paid`,
-							`Total paid: ${(paidCents / 100).toFixed(2)} EUR`,
+							`Payment received: ${(paidCents / 100).toFixed(2)} ${transferCurrency}`,
 							`${Number(row.tokens).toLocaleString("en-US")} tokens credited to your balance.`,
 							...(refs.length ? [`Payment reference: ${refs.join(", ")}`] : []),
 						]
@@ -96,7 +104,7 @@ export async function GET(req: NextRequest) {
 							`Status: ${row.status === "credited" ? "review" : row.status}`,
 							`Transfer reference: Invoice ${row.doc_number}`,
 						]),
-				`Seller VAT ID: FR81107643348`,
+				`Seller VAT ID: to be confirmed by the seller`,
 				`Tokens valid 12 months from the credit date. Terms version ${row.terms_version}.`,
 				`IBAN ${sl.iban}   BIC ${sl.bic}   Bank ${sl.bank}`,
 			]);
@@ -124,6 +132,7 @@ export async function GET(req: NextRequest) {
 			if (!admin && o.user_id !== account.id)
 				return NextResponse.json({ error: "Not found." }, { status: 404 });
 			const sl = o.seller as Record<string, string>;
+			const receiver = bankAccountFromOrder(o.seller);
 			const invRow = (
 				await pool.query(
 					"SELECT doc_number FROM bank_order_documents WHERE order_id=$1 AND kind='invoice' ORDER BY created_at LIMIT 1",
@@ -137,9 +146,11 @@ export async function GET(req: NextRequest) {
 				`IBAN: ${sl.iban}`,
 				`BIC: ${sl.bic}   Bank: ${sl.bank}`,
 				`Bank address: ${sl.address}`,
+				`Account: ${receiver?.label ?? "Bank transfer"}. Payment currency: ${orderTransferCurrency(o.seller)}.`,
 				`Amount: ${Number(o.eur_amount).toFixed(2)} EUR (${Number(o.tokens).toLocaleString("en-US")} tokens)`,
+				`Amount to transfer: ${Number(o.eur_amount).toFixed(2)} ${orderTransferCurrency(o.seller)}.`,
 				`Payment reference: Invoice ${inv}`,
-				`Transfer the exact amount; tokens are credited after the receipt is confirmed.`,
+				`Use the payment reference shown above. Tokens are credited after the receipt is confirmed.`,
 			]);
 			return new NextResponse(new Uint8Array(pdf), {
 				headers: {

@@ -24,6 +24,7 @@ type OrderRow = {
 	customer: string;
 	email: string;
 	method: string;
+	seller?: { currency?: string };
 	orderedEur: number;
 	receivedEur: number;
 	tokensOrdered: number;
@@ -318,7 +319,7 @@ export function AdminApp({ email }: { email: string }) {
 												<td className="whitespace-nowrap px-4 py-3 text-xs">{o.method}</td>
 												<td className="px-4 py-3 text-right font-mono text-xs">{eur(o.orderedEur)}</td>
 												<td className="px-4 py-3 text-right font-mono text-xs">
-													{o.receivedEur > 0 ? eur(o.receivedEur) : "—"}
+													{o.receivedEur > 0 ? `${o.receivedEur.toFixed(2)} ${o.kind === "bank" ? (o.seller?.currency ?? "EUR") : "EUR"}` : "—"}
 												</td>
 												<td className="px-4 py-3 text-right font-mono text-xs">
 													{o.tokensCredited > 0 ? o.tokensCredited.toLocaleString("en-US") : "—"}
@@ -484,7 +485,7 @@ function OrderDetail({
 				<div className="rounded-xl border border-[#1a1233] bg-[#160f2b] p-4">
 					<div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#8a80b0]">Received</div>
 					<div className="font-mono text-xl text-[#f0e6ff]">
-						{row.receivedEur > 0 ? eur(row.receivedEur) : "—"}
+						{row.receivedEur > 0 ? `${row.receivedEur.toFixed(2)} ${row.kind === "bank" ? (row.seller?.currency ?? "EUR") : "EUR"}` : "—"}
 					</div>
 					<div className="text-xs text-[#8a80b0]">
 						{row.receivedEur > 0 ? "Bank receipt recorded" : "Awaiting bank receipt"}
@@ -499,7 +500,7 @@ function OrderDetail({
 				</div>
 			</div>
 
-			{row.receivedEur > 0 && row.receivedEur !== row.orderedEur && (
+			{row.kind === "bank" && row.receivedEur > 0 && row.receivedEur !== row.orderedEur && row.seller?.currency === "EUR" && (
 				<div className="mb-5 flex items-start gap-2.5 rounded-lg border border-[#6b4a12] bg-[#33220f] px-3.5 py-3 text-xs text-[#f0e6ff]">
 					<ShieldCheck size={15} className="mt-0.5 shrink-0 text-[#f5a623]" />
 					<span>
@@ -590,6 +591,9 @@ function OrderDetail({
 									rows={[
 										["Item", "Prepaid BRENQ AI tokens"],
 										["Ordered amount", eur(o.eur_amount)],
+										...(row.seller?.currency === "GBP"
+											? [["SWIFT transfer", `${Number(o.eur_amount).toFixed(2)} GBP (EUR amount to be confirmed from the payment receipt)`] as [string, string]]
+											: []),
 										["Ordered tokens", Number(o.tokens).toLocaleString("en-US")],
 										["Rate", "€1 = 100 tokens"],
 										["Method", "Bank Transfer"],
@@ -605,9 +609,9 @@ function OrderDetail({
 									rows={[
 										["Status", st.label],
 										[
-											"Received amount",
+											`Received amount (${row.seller?.currency ?? "EUR"})`,
 											detail.payments.length
-												? eur(detail.payments.reduce((n: number, p: any) => n + Number(p.amount_cents), 0) / 100)
+												? `${(detail.payments.reduce((n: number, p: any) => n + Number(p.amount_cents), 0) / 100).toFixed(2)} ${row.seller?.currency ?? "EUR"}`
 												: "—",
 										],
 										["Payer name", row.payer || "—"],
@@ -848,21 +852,22 @@ function ConfirmDialog({
 	onClose: () => void;
 	onDone: (msg: string) => Promise<void>;
 }) {
+	const [currency, setCurrency] = useState(row.seller?.currency === "GBP" ? "GBP" : "EUR");
 	const [amount, setAmount] = useState(String(row.orderedEur));
+	const [eurEquivalent, setEurEquivalent] = useState(String(row.orderedEur));
 	const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
 	const [payer, setPayer] = useState(row.customer);
 	const [bankRef, setBankRef] = useState("");
 	const [comment, setComment] = useState("");
+	const tokens = Math.floor(Number(currency === "GBP" ? eurEquivalent : amount) || 0) * 100;
+	const differs = currency === "EUR" && Number(amount) !== row.orderedEur;
 	const [busy, setBusy] = useState(false);
 	const [err, setErr] = useState("");
-
-	const tokens = Math.floor(Number(amount) || 0) * 100;
-	const differs = Number(amount) !== row.orderedEur;
 
 	const submit = async () => {
 		const amt = Number(amount);
 		if (!Number.isFinite(amt) || amt <= 0) {
-			setErr("Enter the received amount in EUR.");
+			setErr(`Enter the received amount in ${currency}.`);
 			return;
 		}
 		setBusy(true);
@@ -874,7 +879,10 @@ function ConfirmDialog({
 					orderId: row.id,
 					senderName: payer.trim() || row.customer,
 					amount: amt,
-					currency: "EUR",
+					currency,
+					...(currency === "GBP"
+						? { orderCurrencyAmount: Number(eurEquivalent) }
+						: {}),
 					receivedDate: date,
 					bankRef: bankRef.trim() || null,
 					paymentRef: `manual-${row.number}`,
@@ -892,7 +900,7 @@ function ConfirmDialog({
 			await onDone(
 				r.review
 					? (r.message ?? "Left on manual review.")
-					: `Confirmed ${eur(amt)} received and credited ${tokens.toLocaleString("en-US")} tokens.`,
+					: `Confirmed ${amt.toFixed(2)} ${currency} received and credited the purchase.`,
 			);
 		} catch (e) {
 			setErr((e as Error).message);
@@ -916,7 +924,19 @@ function ConfirmDialog({
 					</button>
 				</div>
 				<div className="grid gap-3">
-					<Field label="Received Amount (EUR)">
+					{currency === "GBP" && (
+						<Field label="Order Amount Reviewed in EUR">
+							<input
+								type="number"
+								min={0}
+								step="0.01"
+								value={eurEquivalent}
+								onChange={(e) => setEurEquivalent(e.target.value)}
+								className={inputCls}
+							/>
+						</Field>
+					)}
+					<Field label={`Received Amount (${currency})`}>
 						<input
 							type="number"
 							min={0}
@@ -956,7 +976,11 @@ function ConfirmDialog({
 						onClick={() => void submit()}
 						className="flex-1 rounded-xl bg-[#7c3aed] px-4 py-3 text-sm font-bold text-white hover:bg-[#a78bfa] disabled:opacity-60"
 					>
-						{busy ? "Confirming…" : `Confirm ${eur(Number(amount) || 0)} and credit ${tokens.toLocaleString("en-US")} tokens`}
+						{busy
+							? "Confirming…"
+							: currency === "GBP"
+								? `Confirm ${Number(amount) || 0} GBP and credit ${tokens.toLocaleString("en-US")} tokens`
+								: `Confirm ${eur(Number(amount) || 0)} and credit ${tokens.toLocaleString("en-US")} tokens`}
 					</button>
 					<button
 						type="button"

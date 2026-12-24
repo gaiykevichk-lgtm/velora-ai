@@ -1,5 +1,14 @@
 # Bank transfer (IBAN) — working notes, not legal text
 
+## BRENQ: SEPA and SWIFT (2026-12-24)
+
+- Buyer chooses the recipient in the order form. `finom` is SEPA / SEPA Instant in EUR, with the French FINOM IBAN; `swift` is SWIFT in GBP, with the UK Currency Cloud IBAN. Recipient name is `BRENQ`, and bank address is `3 RUE DU VACCARES, NIMES, 30900, FRANCE`. The legal seller address remains separate.
+- The order snapshot fixes recipient, currency, and credit terms. The EUR order price is distinct from the GBP transfer amount: the displayed GBP number is not a live FX quote. The buyer must obtain the exact payable GBP amount and charges from their bank.
+- Both flows use invoice reference matching and manual receipt review. Choosing SEPA or SEPA Instant does not submit a SEPA payment, initiate an instant payout, or guarantee same-day confirmation.
+- Admin records the received amount in the selected account currency. For SWIFT, the admin also enters the reviewed EUR equivalent before crediting; the original order amount stays unchanged. Prior EUR orders keep their historical terms.
+- No payment API or webhook is connected for either recipient. Before enabling the order button, confirm with FINOM / The Currency Cloud that the supplied IBANs accept the intended payments, the SWIFT currency is GBP, and the required seller identity matches the bank documents. Set `BANK_SELLER_NAME=BRENQ`, `BANK_TRANSFER_ENABLED=true` only after that review.
+- Run `npm run db:setup` (idempotent) after deployment to ensure `bank_payments.currency` and the bank tables exist. `BANK_EVIDENCE_DIR` on ephemeral hosting is not permanent storage.
+
 > Для BRENQ AI: отправитель `BRENQ <no-reply@brenqai.com>`, домен `brenqai.com`, `BANK_EVIDENCE_DIR=/home/user/brenq-ai/.bank-evidence`, продавец — `BRENQ SAS` (placeholder в `lib/company.ts`). Ниже — исторический отчёт по Velora; `velora-db` и дата `2026-11-09` относятся к тому инстансу.
 
 ## Scope in this version
@@ -12,7 +21,7 @@
 
 ## Environment
 BANK_TRANSFER_ENABLED=true enables the buyer route.
-BANK_SELLER_* holds the receiving bank account (для BRENQ AI заполнить реальные реквизиты перед запуском): name, IBAN/BIC, bank name, bank address and bank country. BANK_SELLER_ADDRESS/COUNTRY are the bank address only; the legal seller address on invoices comes from lib/company.ts.
+BANK_SELLER_NAME holds the recipient name on new orders (`BRENQ`). Recipient accounts and address are defaults in `lib/bank-transfer.ts`; optional bank overrides are `BANK_FINOM_IBAN`, `BANK_FINOM_BIC`, `BANK_FINOM_BANK`, `BANK_SWIFT_IBAN`, `BANK_SWIFT_BIC`, `BANK_SWIFT_BANK`. They are not the seller's legal address, which comes from `lib/company.ts`.
 BANK_TERMS_VERSION and BANK_TERMS_TEXT freeze the accepted copy per order.
 BANK_TOKEN_VALIDITY_MONTHS and BANK_CREDIT_DAYS_AFTER_RECEIPT are shown everywhere from one source.
 Evidence upload dir must be writable by the app.

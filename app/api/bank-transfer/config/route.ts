@@ -1,5 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { BANK_MAX_EUR, BANK_MIN_EUR, bankConfig } from "@/lib/bank-transfer";
+import {
+	BANK_MAX_EUR,
+	BANK_MIN_EUR,
+	BANK_ACCOUNTS,
+	BANK_ACCOUNT_IDS,
+	bankConfig,
+} from "@/lib/bank-transfer";
 import { failure } from "@/lib/api";
 
 export const runtime = "nodejs";
@@ -11,7 +17,7 @@ export async function GET(_req: NextRequest) {
 		// commercial conditions advertised on the site.
 		let validityMonths = 12;
 		let creditDays = 2;
-		let termsVersion = "2026-10-29-v1";
+		let termsVersion = "2026-12-24-v1";
 		let seller: Record<string, string> = {
 			legalName: "",
 			bank: "",
@@ -21,11 +27,24 @@ export async function GET(_req: NextRequest) {
 			bicTail: "",
 		};
 		let configured = false;
+		const accounts = BANK_ACCOUNT_IDS.map((id) => ({
+			id,
+			label: BANK_ACCOUNTS[id].label,
+			currency: BANK_ACCOUNTS[id].currency,
+			creditDays: BANK_ACCOUNTS[id].creditDays,
+		}));
 		try {
 			const cfg = bankConfig();
 			validityMonths = cfg.validityMonths;
-			creditDays = cfg.creditDays;
+			creditDays = Math.max(...cfg.accounts.map((account) => account.creditDays));
 			termsVersion = cfg.termsVersion;
+			const mappedAccounts = cfg.accounts.map((account) => ({
+				id: account.id,
+				label: account.label,
+				currency: account.currency,
+				creditDays: account.creditDays,
+			}));
+			accounts.splice(0, accounts.length, ...mappedAccounts);
 			seller = {
 				legalName: cfg.seller.legalName,
 				bank: cfg.seller.bank,
@@ -42,7 +61,7 @@ export async function GET(_req: NextRequest) {
 				Number(process.env.BANK_TOKEN_VALIDITY_MONTHS ?? "12") || 12;
 			creditDays =
 				Number(process.env.BANK_CREDIT_DAYS_AFTER_RECEIPT ?? "2") || 2;
-			termsVersion = process.env.BANK_TERMS_VERSION?.trim() || "2026-10-29-v1";
+			termsVersion = process.env.BANK_TERMS_VERSION?.trim() || "2026-12-24-v1";
 		}
 		return NextResponse.json(
 			{
@@ -55,6 +74,7 @@ export async function GET(_req: NextRequest) {
 				creditDays,
 				termsVersion,
 				seller,
+				accounts,
 			},
 			{ headers: { "Cache-Control": "no-store" } },
 		);
