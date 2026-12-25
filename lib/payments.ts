@@ -58,12 +58,7 @@ export function paymentConfig() {
 	};
 }
 export function paymentsEnabled() {
-	try {
-		paymentConfig();
-		return true;
-	} catch {
-		return false;
-	}
+	return false;
 }
 export type PaymentOrder = {
 	id: string;

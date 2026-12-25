@@ -34,8 +34,8 @@ export async function GET() {
 			operationRatesVerified: true,
 			expiryTrackingEnabled: true,
 			topupEnabled: false,
-			purchaseMethod: "bank-transfer-or-card",
-			purchaseNote: "Buy in Studio: card checkout through Infini is credited automatically after the payment is verified; bank transfers are credited after BRENQ confirms the receipt.",
+			purchaseMethod: "bank-transfer",
+			purchaseNote: "Buy in Studio by bank transfer. Tokens are credited after BRENQ confirms the receipt.",
 			transactions: txsRes.rows,
 		});
 	} catch (e) {

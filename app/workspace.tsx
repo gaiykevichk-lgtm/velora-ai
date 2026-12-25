@@ -16,12 +16,7 @@ import {
 	Plus,
 	X,
 } from "lucide-react";
-import {
-	CARD_MAX_EUR,
-	CARD_MIN_EUR,
-	TOKEN_PACKAGES,
-	TOKENS_PER_EUR,
-} from "@/lib/commerce";
+import { TOKENS_PER_EUR } from "@/lib/commerce";
 import { presets } from "@/lib/presets";
 import { COMPANY } from "@/lib/company";
 import { BrenqLogo } from "./logo";
@@ -77,7 +72,7 @@ function currency(n: number) {
 }
 function BankTermsLine() {
 	const [text, setText] = useState(
-		"Tokens have a limited validity period with no subscription lock-ins. Choose a package for card checkout, or pay by bank transfer — the same tokens either way:",
+		"Tokens have a limited validity period with no subscription lock-ins. Choose a package and pay by bank transfer:",
 	);
 	useEffect(() => {
 		(async () => {
@@ -86,11 +81,11 @@ function BankTermsLine() {
 				if (!r.ok) return;
 				const j = await r.json();
 				setText(
-					`Tokens are valid for ${Number(j.validityMonths) || 12} months with no subscription lock-ins. Choose a package for card checkout, or pay by bank transfer — the same tokens either way:`,
+					`Tokens are valid for ${Number(j.validityMonths) || 12} months with no subscription lock-ins. Choose a package and pay by bank transfer:`,
 				);
 			} catch {
 				setText(
-					"Tokens have a limited validity period with no subscription lock-ins. Choose a package for card checkout, or pay by bank transfer — the same tokens either way:",
+					"Tokens have a limited validity period with no subscription lock-ins. Choose a package and pay by bank transfer:",
 				);
 			}
 		})();
@@ -307,18 +302,6 @@ function BankDetailsLink({ id }: { id: string }) {
 		</div>
 	);
 }
-type TokenOrder = {
-	id: string;
-	eur_amount: number;
-	tokens: number;
-	status: string;
-	admin_note?: string;
-	created_at: string;
-	decided_at?: string | null;
-	email?: string;
-	user_id?: string;
-};
-
 type Space = { id: string; title: string; mode: Mode; created_at?: string };
 type Run = {
 	id: string;
@@ -434,21 +417,12 @@ export function Workspace() {
 	const [marketing, setMarketing] = useState(false);
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
-    const [cardBuyerName,setCardBuyerName]=useState("");
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [topupSuccess, setTopupSuccess] = useState("");
 	const [isAdmin, setIsAdmin] = useState(false);
 	const [bankConfigured, setBankConfigured] = useState(true);
-	const [onlineEnabled, setOnlineEnabled] = useState(false);
-	const [paymentsLoaded, setPaymentsLoaded] = useState(false);
-	const [paymentOrders, setPaymentOrders] = useState<TokenOrder[]>([]);
-	const [checkoutRequest, setCheckoutRequest] = useState<{
-		packageId: string;
-		requestId: string;
-	} | null>(null);
 	const [orderMsg, setOrderMsg] = useState("");
 	const [bankText, setBankText] = useState("20");
-	const [cardText, setCardText] = useState("20");
 	const [bankKind, setBankKind] = useState<"person" | "company">("person");
 	const [bankBuyer, setBankBuyer] = useState<BankBuyer>({
 		fullName: "",
@@ -700,85 +674,11 @@ export function Workspace() {
 			setBusy(false);
 		}
 	}
-	const refreshPayments = useCallback(
-		async (orderId?: string) => {
-			try {
-				const data = await request<{ enabled: boolean; orders: TokenOrder[] }>(
-					`/api/payments${orderId ? `?orderId=${encodeURIComponent(orderId)}` : ""}`,
-				);
-				setOnlineEnabled(data.enabled);
-				setPaymentOrders(data.orders);
-				setPaymentsLoaded(true);
-				if (orderId) {
-					const order = data.orders.find((o) => o.id === orderId);
-					setOrderMsg(
-						order?.status === "credited"
-							? "Payment confirmed. Tokens credited."
-							: "Payment is not confirmed yet. Use Check payment status to refresh. Do not pay again while confirmation is pending.",
-					);
-					void refreshTokens();
-				}
-			} catch (e) {
-				setPaymentsLoaded(true);
-				setError((e as Error).message);
-			}
-		},
-		[refreshTokens],
-	);
 	useEffect(() => {
-		if (topupOpen && account)
-			void refreshPayments(searchParams.get("paymentOrder") || undefined);
-	}, [topupOpen, account, refreshPayments, searchParams]);
+		if (topupOpen && account) void refreshBank();
+	}, [topupOpen, account, refreshBank]);
 
 
-
-	async function checkout() {
-		if (!account) {
-			setAuthOpen(true);
-			return;
-		}
-		const amount = parseEur(cardText, CARD_MIN_EUR, CARD_MAX_EUR);
-		if (amount.value === undefined) {
-			setError(amount.error);
-			return;
-		}
-		if(cardBuyerName.trim().length<2){setError("Enter your name or company name for the invoice.");return;}
-        const eurAmount = amount.value;
-		setBusy(true);
-		setError("");
-		setOrderMsg("");
-		// Keep UUID across ambiguous timeouts/reloads and switching back to the same amount.
-		const key = `brenq-checkout:${account.id}:eur${eurAmount}`;
-		try {
-			const requestId = sessionStorage.getItem(key) || crypto.randomUUID();
-			sessionStorage.setItem(key, requestId);
-			setCheckoutRequest({ packageId: `€${eurAmount}`, requestId });
-			const open = (id: string) =>
-				request<{ checkoutUrl: string; orderId: string }>(
-					"/api/payments/checkout",
-					{
-						method: "POST",
-						body: JSON.stringify({ eurAmount, requestId: id, buyerName:cardBuyerName.trim() }),
-					},
-				);
-			let result;
-			try {
-				result = await open(requestId);
-			} catch (first) {
-				if (!/fresh payment page/i.test((first as Error).message)) throw first;
-				// The stored order could not be resumed: start a new one.
-				const fresh = crypto.randomUUID();
-				sessionStorage.setItem(key, fresh);
-				setCheckoutRequest({ packageId: `€${eurAmount}`, requestId: fresh });
-				result = await open(fresh);
-			}
-			window.location.assign(result.checkoutUrl);
-		} catch (e) {
-			setError((e as Error).message);
-		} finally {
-			setBusy(false);
-		}
-	}
 
 	function chooseMode(value: Mode) {
 		setMode(value);
@@ -881,6 +781,7 @@ export function Workspace() {
 			await request("/api/auth", { method: "DELETE" });
 			setAccount(null);
 			setTokens(0);
+			setBankOrders([]);
 			setSpaces([]);
 			setActiveId(null);
 			setRuns([]);
@@ -900,38 +801,6 @@ export function Workspace() {
 		setSpaces((prev) => [data.workspace, ...prev]);
 		setActiveId(data.workspace.id);
 		return data.workspace.id;
-	}
-
-	async function topup(packageId: keyof typeof TOKEN_PACKAGES) {
-		if (!account) {
-			setAuthOpen(true);
-			return;
-		}
-		setBusy(true);
-		setError("");
-		setTopupSuccess("");
-		try {
-			const res = await request<{
-				tokens: number;
-				added: number;
-				message: string;
-			}>("/api/tokens", {
-				method: "POST",
-				body: JSON.stringify({ packageId }),
-			});
-			setTokens(res.tokens);
-			setTopupSuccess(
-				`Successfully added +${res.added.toLocaleString()} tokens!`,
-			);
-			setTimeout(() => {
-				setTopupOpen(false);
-				setTopupSuccess("");
-			}, 1800);
-		} catch (e) {
-			setError((e as Error).message);
-		} finally {
-			setBusy(false);
-		}
 	}
 
 	async function generate(event: React.FormEvent) {
@@ -1524,75 +1393,6 @@ export function Workspace() {
 								{orderMsg}
 							</div>
 						)}
-						<div className="mb-6 rounded-xl border border-[#2a1f4d] bg-[#090614] p-4">
-							<div className="text-xs text-[#8a80b0] font-bold uppercase">
-								Card payment (€{CARD_MIN_EUR}–€{CARD_MAX_EUR.toLocaleString("en-US")})
-							</div>
-							<div className="mt-3 flex gap-2 text-xs">
-								{Object.entries(TOKEN_PACKAGES).map(([id, p]) => (
-									<button
-										key={id}
-										type="button"
-										onClick={() => setCardText(String(p.priceEur))}
-										className={`rounded-full px-3 py-1.5 border ${cardText === String(p.priceEur) ? "border-[#7c3aed] text-white" : "border-[#2a1f4d] text-[#8a80b0]"}`}
-									>
-										€{p.priceEur} · {p.tokens.toLocaleString("en-US")} tokens
-									</button>
-								))}
-							</div>
-							<div className="mt-3 flex items-baseline justify-between gap-3">
-								<span className="text-2xl font-black text-white">
-									€{Number(cardText) || 0}
-								</span>
-								<span className="text-sm font-bold text-[#a78bfa]">
-									{((Number(cardText) || 0) * TOKENS_PER_EUR).toLocaleString("en-US")} tokens
-								</span>
-							</div>
-							<AmountPicker
-								id="card-eur"
-								text={cardText}
-								set={setCardText}
-								min={CARD_MIN_EUR}
-								max={CARD_MAX_EUR}
-							/>
-							<label className="block my-3 text-sm">Name or company for invoice<input required maxLength={200} value={cardBuyerName} onChange={e=>setCardBuyerName(e.target.value)} className="block w-full rounded border p-2 bg-transparent" /></label>
-<button
-								type="button"
-								disabled={busy || !onlineEnabled || !account || !paymentsLoaded}
-								title={
-									!account
-										? "Sign in to pay by card"
-										: !paymentsLoaded
-											? "Loading payment methods"
-											: onlineEnabled
-												? "Continue to Infini"
-												: "Card payments are temporarily unavailable"
-								}
-								onClick={() => void checkout()}
-								className="mt-4 w-full rounded-xl bg-[#7c3aed] px-4 py-3 text-sm font-bold text-white disabled:opacity-60"
-							>
-								{!account
-									? "Sign in to pay by card"
-									: !paymentsLoaded
-										? "Loading payment methods…"
-										: onlineEnabled
-											? `Pay €${Number(cardText) || 0} with Infini ↗`
-											: "Online payment unavailable"}
-							</button>
-						</div>
-
-						{!account && (
-							<p className="text-sm text-[#f0e6ff]">
-								Sign in or create an account to pay by card. You can also order
-								by bank transfer below — the same tokens either way.
-							</p>
-						)}
-						{account && paymentsLoaded && !onlineEnabled && (
-							<p className="text-sm text-[#f0e6ff]">
-								Card payments are temporarily unavailable. No charge has been
-								made — use the bank transfer order below.
-							</p>
-						)}
 						{account && lots.length > 0 && (
 							<div className="mt-4 rounded-xl border border-[#2a1f4d] bg-[#090614] p-4 text-xs text-[#b9aee0]">
 								<div className="font-bold uppercase text-[#8a80b0]">Token expiry by purchase</div>
@@ -1606,7 +1406,7 @@ export function Workspace() {
 						{account && (
 							<div className="mt-4 rounded-xl border border-[#2a1f4d] bg-[#090614] p-4 text-xs text-[#b9aee0]">
 								<div className="font-bold uppercase text-[#8a80b0]">Payment history</div>
-								{paymentOrders.length + bankOrders.length === 0 ? (
+												{bankOrders.length === 0 ? (
 									<p className="mt-2">No payments yet.</p>
 								) : (
 									<div className="mt-2 overflow-x-auto">
@@ -1625,7 +1425,6 @@ export function Workspace() {
 											<tbody>
 												{[
 													...bankOrders.map((o: any) => ({ key: o.id, date: o.confirmed_at, ref: o.invoice_number ? `${o.public_number} / ${o.invoice_number}` : o.public_number, eur: o.eur_amount, tokens: o.tokens, method: "Bank transfer", status: BANK_STATUS[o.status] ?? o.status, doc: o.invoice_doc_id ? `/api/bank-transfer/documents?kind=document&doc=${o.invoice_doc_id}` : `/api/bank-transfer/documents?kind=requisites&orderId=${o.id}`, docLabel: o.invoice_doc_id ? "Invoice PDF" : "Payment details" })),
-													...paymentOrders.map((o) => ({ key: o.id, date: (o as any).created_at, ref: o.id.slice(0, 8), eur: o.eur_amount, tokens: o.tokens, method: "Card (Infini)", status: ONLINE_STATUS[o.status] ?? o.status, doc: o.status === "credited" ? `/api/payments/invoice?orderId=${o.id}` : "", docLabel: "Invoice PDF" })),
 												]
 													.sort((a, b) => +new Date(b.date) - +new Date(a.date))
 													.map((r) => (
@@ -1645,65 +1444,6 @@ export function Workspace() {
 								)}
 							</div>
 						)}
-						<div className="mt-4 text-sm text-[#b9aee0]">
-							<p>Online payment orders</p>
-							{paymentOrders.length === 0 && (
-								<p className="text-xs">No online orders yet.</p>
-							)}
-							{paymentOrders.map((o) => (
-								<div
-									key={o.id}
-									className="mt-2 rounded-lg border border-[#2a1f4d] p-3"
-								>
-									€{o.eur_amount} · {o.tokens.toLocaleString("en-US")} tokens ·{" "}
-									{({ creating: "Preparing", pending: "Awaiting payment", processing: "Payment processing", credited: "Paid", expired: "Expired", review: "Under review" } as Record<string, string>)[o.status] ?? o.status}
-									{o.status !== "credited" && (
-										<button
-											type="button"
-											disabled={busy || !account}
-											className="block mt-2 underline"
-											onClick={() => void refreshPayments(o.id)}
-										>
-											Check payment status
-										</button>
-									)}
-									{o.status === "credited" && <RetryReceipt method="card" id={o.id}/>}
-                                    {o.status === "credited" && (
-										<a className="block mt-2 underline" href={`/api/payments/invoice?orderId=${o.id}`}>
-											Download invoice (PDF)
-										</a>
-									)}
-									{o.status === "credited" && (
-										<button
-											type="button"
-											className="block mt-2 underline"
-											onClick={() => {
-												for (const key of Object.keys(sessionStorage)) {
-													if (
-														key.startsWith(`brenq-checkout:${account?.id}:`) &&
-														sessionStorage.getItem(key) === o.id
-													)
-														sessionStorage.removeItem(key);
-												}
-												setCheckoutRequest(null);
-												setOrderMsg(
-													"You can now choose an amount for a new purchase.",
-												);
-											}}
-										>
-											Start a new purchase
-										</button>
-									)}
-								</div>
-							))}
-							{checkoutRequest && (
-								<p className="text-xs mt-2">
-									Retrying the same amount reuses order{" "}
-									{checkoutRequest.requestId.slice(0, 8)} to avoid duplicate
-									charges.
-								</p>
-							)}
-						</div>
 						<div className="mt-6 rounded-xl border border-[#2a1f4d] bg-[#090614] p-4">
 							<div className="text-xs text-[#8a80b0] font-bold uppercase">
 								Bank transfer (€2–€2,500)
@@ -1923,10 +1663,7 @@ export function Workspace() {
 							)}
 						</div>
 						<p className="text-xs text-[#b9aee0]">
-							Card payments are processed by Infini; the methods offered depend
-							on the merchant account. Online orders are credited only after
-							server-side verification of the payment, never on return from
-							checkout. Bank transfers are credited after the administrator
+							Bank transfers are credited after the administrator
 							confirms the receipt. Tokens are valid for 12 months from the
 							credit date and cannot be transferred or withdrawn.
 						</p>

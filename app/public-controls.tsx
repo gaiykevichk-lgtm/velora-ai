@@ -54,8 +54,7 @@ export function TokenEstimator() {
 			</h2>
 			<p className="v-intro">
 				Select an amount to see how many tokens it corresponds to. Tokens are
-				credited after your payment is confirmed: by card checkout or by bank
-				transfer order.
+				credited after your bank transfer payment is confirmed.
 			</p>
 			<div className="v-estimator-card">
 				<div className="v-estimator-values">
@@ -89,8 +88,7 @@ export function TokenEstimator() {
 					Rate: {TOKENS_PER_EUR} tokens per €1 — the same conversion as the
 					packages (€20 = 2,000 tokens, €100 = 10,000 tokens). Tokens are valid
 					for 12 months after they are credited. Buy in your account: {COMPANY.name}
-					{" "}confirms card payments through Infini and credits bank transfers
-					after the money is received.
+					{" "}credits bank transfers after the money is received.
 				</p>
 				<a className="v-button" href="/studio?mode=video&topup=open">
 					Buy {tokens.toLocaleString("en-US")} tokens ↗

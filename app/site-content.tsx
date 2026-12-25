@@ -54,7 +54,7 @@ export const serviceCategories = [
 export const faq = [
 	[
 		`How does ${COMPANY.platformName} token-based pricing work?`,
-		"Buy prepaid tokens and spend them only on generation you start. The cost is shown before every run: 5 tokens for a text request, 25 for an image, 100 for a video. You can top up by card through Infini checkout or by bank transfer.",
+		"Buy prepaid tokens and spend them only on generation you start. The cost is shown before every run: 5 tokens for a text request, 25 for an image, 100 for a video. You can top up your balance by bank transfer.",
 	],
 	[
 		"Do I need a subscription?",
@@ -66,7 +66,7 @@ export const faq = [
 	],
 	[
 		"How fast are tokens credited?",
-		`Card payments are credited automatically once Infini confirms the payment on the server. Bank transfers are credited after ${COMPANY.name} confirms the money has arrived — within 2 business days of receipt.`,
+		`Bank transfers are credited after ${COMPANY.name} confirms the money has arrived — within 2 business days of receipt.`,
 	],
 	[
 		"Do tokens expire?",
@@ -109,7 +109,7 @@ const terms = [
 	],
 	[
 		"6. Payment, invoicing and delivery",
-		`Two payment methods are available in your account. Card checkout is processed by Infini: tokens are credited automatically only after the payment is verified server-side, never on the basis of returning from the checkout page. Bank transfer orders are issued as a numbered invoice with the seller's IBAN, BIC and an individual payment reference; tokens are credited once ${COMPANY.name} confirms the receipt, within 2 business days after the money arrives. The invoice and the payment receipt are available from the order in your account.`,
+		`Bank transfer is available in your account. Orders are issued as a numbered invoice with the seller's IBAN, BIC and an individual payment reference; tokens are credited once ${COMPANY.name} confirms the receipt, within 2 business days after the money arrives. The invoice and the payment receipt are available from the order in your account.`,
 	],
 	[
 		"7. Withdrawal, refunds and conformity",
@@ -141,7 +141,7 @@ const privacy = [
 	],
 	[
 		"2. Data we process",
-		"Account email address, password hash, session records, email confirmation records, workspaces, prompts, generation settings, generation results and status, uploaded reference images you choose to send, token balances, purchase records, invoices and payment receipts. Payment card data is entered on the payment provider's checkout page and is never stored by us.",
+		"Account email address, password hash, session records, email confirmation records, workspaces, prompts, generation settings, generation results and status, uploaded reference images you choose to send, token balances, purchase records, invoices and payment receipts.",
 	],
 	[
 		"3. Purposes and legal bases",
@@ -149,7 +149,7 @@ const privacy = [
 	],
 	[
 		"4. Processors and recipients",
-		"Hosting and database: Render. Transactional email: Resend. Card payments: Infini. AI generation: the model providers configured for the platform (currently Google Gemini for text, Qwen for images and Minimax for video). Each provider receives only the prompt, settings and reference material needed for the requested generation. Our staff access order data only to confirm transfers, issue refunds and answer support requests.",
+		"Hosting and database: Render. Transactional email: Resend. AI generation: the model providers configured for the platform (currently Google Gemini for text, Qwen for images and Minimax for video). Each provider receives only the prompt, settings and reference material needed for the requested generation. Our staff access order data only to confirm transfers, issue refunds and answer support requests.",
 	],
 	[
 		"5. International transfers",
@@ -218,7 +218,7 @@ export const pages: Record<SitePage, Page> = {
 			],
 			[
 				"Deposit and refunds",
-				"Card payments are credited as soon as Infini verifies them; bank transfers are credited within 2 business days after receipt. Unused tokens can be refunded to the paying account within 30 calendar days of the purchase; after that they stay usable until their expiry date. Mandatory consumer rights always apply.",
+				"Bank transfers are credited within 2 business days after receipt. Unused tokens can be refunded to the paying account within 30 calendar days of the purchase; after that they stay usable until their expiry date. Mandatory consumer rights always apply.",
 			],
 			[
 				"Platform-only tokens",
@@ -315,7 +315,7 @@ export function SiteFooter() {
 					<Link href="/mentions-legales">Mentions légales</Link>
 					<h3>Payments & Security</h3>
 					<p>
-						Card checkout via Infini and bank transfer (€2–€2,500). Tokens are
+						Bank transfer (€2–€2,500). Tokens are
 						credited after the payment is verified. Unused tokens can be
 						refunded within 30 calendar days of the purchase.
 					</p>
@@ -374,9 +374,8 @@ export function PricingPackages() {
 				</article>
 			))}
 			<p className="v-small">
-				Pay by card through Infini checkout or by bank transfer — a transfer can
-				be any whole euro amount from €2 to €2,500. Card payments are credited
-				once the payment is verified; bank transfers are credited within 2
+				Pay by bank transfer — a transfer can
+				be any whole euro amount from €2 to €2,500. Bank transfers are credited within 2
 				business days after receipt. Tokens are valid for 12 months from the
 				credit date.
 			</p>

@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { dbAsync } from "@/lib/db";
 import { failure } from "@/lib/api";
-import { paymentConfig, settlePayment } from "@/lib/payments";
+import { paymentConfig, paymentsEnabled, settlePayment } from "@/lib/payments";
 import { verifyWebhook } from "@/lib/infini.mjs";
 export const runtime = "nodejs";
 const schema = z.object({
@@ -12,6 +12,7 @@ const schema = z.object({
 	client_reference: z.string().uuid(),
 });
 export async function POST(req: NextRequest) {
+	if (!paymentsEnabled()) return new NextResponse(null, { status: 404 });
 	try {
 		const config = paymentConfig();
 		if (Number(req.headers.get("content-length") || 0) > 131072)

@@ -540,7 +540,7 @@ function OrderDetail({
 						{[
 							["Customer", row.customer],
 							["Email", row.email],
-							["Method", "Card (Infini)"],
+							["Method", "Card"],
 							["Amount", eur(row.orderedEur)],
 							["Tokens", row.tokensOrdered.toLocaleString("en-US")],
 							["Created", dt(row.date)],

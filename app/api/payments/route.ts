@@ -9,6 +9,11 @@ export async function GET(req: NextRequest) {
 	try {
 		const account = await user();
 		if (!account) return unauthorized();
+		if (!paymentsEnabled())
+			return NextResponse.json(
+				{ enabled: false, orders: [], paymentExternal: false },
+				{ headers: { "Cache-Control": "no-store" } },
+			);
 		const pool = await dbAsync();
 		const id = req.nextUrl.searchParams.get("orderId");
 		if (id) {
