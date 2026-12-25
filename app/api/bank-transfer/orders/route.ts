@@ -399,9 +399,9 @@ export async function GET(req: NextRequest) {
 		} catch {
 			configured = false;
 		}
-		const account = await user();
-		if (!account) return unauthorized();
 		const admin = await adminUser();
+		const account = admin ? null : await user();
+		if (!admin && !account) return unauthorized();
 		if (!configured && !admin)
 			return NextResponse.json(
 				{
@@ -418,7 +418,7 @@ export async function GET(req: NextRequest) {
 		const mine =
 			"SELECT id,public_number,eur_amount,tokens,status,confirmed_at,buyer FROM bank_orders WHERE user_id=$1 ORDER BY confirmed_at DESC LIMIT 50";
 		if (!admin) {
-			if (id) {
+			if (id && account) {
 				const { rows } = await pool.query(
 					"SELECT o.id,o.public_number,o.eur_amount,o.tokens,o.status,o.confirmed_at,o.buyer,o.seller,o.description,o.terms_version FROM bank_orders o WHERE o.id=$1 AND o.user_id=$2",
 					[id, account.id],

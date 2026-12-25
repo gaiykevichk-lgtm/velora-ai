@@ -21,8 +21,9 @@ export const runtime = "nodejs";
 export async function GET(req: NextRequest) {
 	try {
 		const cfg = bankConfig();
-		const account = await user();
-		if (!account) return NextResponse.redirect(new URL(`/studio?auth=login&returnTo=${encodeURIComponent(req.nextUrl.pathname+req.nextUrl.search)}`,req.url));
+		const admin = await adminUser();
+		const account = admin ? null : await user();
+		if (!admin && !account) return NextResponse.redirect(new URL(`/studio?auth=login&returnTo=${encodeURIComponent(req.nextUrl.pathname+req.nextUrl.search)}`,req.url));
 		const kind = req.nextUrl.searchParams.get("kind");
 		const doc = req.nextUrl.searchParams.get("doc");
 		const evidenceId = req.nextUrl.searchParams.get("evidenceId");
@@ -39,7 +40,6 @@ export async function GET(req: NextRequest) {
 					{ error: "Document not found." },
 					{ status: 404 },
 				);
-			const admin = await adminUser();
 			if (!admin && row.user_id !== account.id)
 				return NextResponse.json({ error: "Not found." }, { status: 404 });
 			const b = row.buyer as Record<string, string>;
@@ -128,7 +128,6 @@ export async function GET(req: NextRequest) {
 					{ error: "Order not found." },
 					{ status: 404 },
 				);
-			const admin = await adminUser();
 			if (!admin && o.user_id !== account.id)
 				return NextResponse.json({ error: "Not found." }, { status: 404 });
 			const sl = o.seller as Record<string, string>;
@@ -160,7 +159,6 @@ export async function GET(req: NextRequest) {
 			});
 		}
 		if (kind === "refund" && doc) {
-			const admin = await adminUser();
 			if (!admin)
 				return NextResponse.json(
 					{ error: "Administrator access required." },
@@ -198,7 +196,6 @@ export async function GET(req: NextRequest) {
 			).rows[0];
 			if (!row)
 				return NextResponse.json({ error: "File not found." }, { status: 404 });
-			const admin = await adminUser();
 			if (!admin && row.user_id !== account.id)
 				return NextResponse.json({ error: "Not found." }, { status: 404 });
 			if (row.uploaded_by === "system")

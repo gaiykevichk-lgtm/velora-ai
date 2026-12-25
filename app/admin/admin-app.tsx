@@ -7,6 +7,7 @@ import {
 	Check,
 	Coins,
 	Download,
+	Paperclip,
 	Loader2,
 	RefreshCw,
 	RotateCcw,
@@ -104,6 +105,10 @@ export function AdminApp({ email }: { email: string }) {
 	const [detail, setDetail] = useState<BankDetail | null>(null);
 	const [detailLoading, setDetailLoading] = useState(false);
 	const [notice, setNotice] = useState("");
+	const [receipt, setReceipt] = useState<File | null>(null);
+	const [uploading, setUploading] = useState(false);
+	const [fileInput, setFileInput] = useState<HTMLInputElement | null>(null);
+	const [uploadMessage, setUploadMessage] = useState("");
 
 	const load = useCallback(async () => {
 		try {
@@ -125,6 +130,7 @@ export function AdminApp({ email }: { email: string }) {
 		setSelected(o);
 		setDetail(null);
 		setNotice("");
+		setReceipt(null);
 		if (o.kind !== "bank") return;
 		setDetailLoading(true);
 		try {
@@ -357,6 +363,36 @@ export function AdminApp({ email }: { email: string }) {
 						detail={detail}
 						loading={detailLoading}
 						notice={notice}
+						receipt={receipt}
+						uploading={uploading}
+						fileInput={fileInput}
+						uploadMessage={uploadMessage}
+						onReceipt={(file) => {
+							setReceipt(file);
+							setUploadMessage("");
+						}}
+						onFileInput={setFileInput}
+						onUpload={async () => {
+							if (!selected || !receipt) return;
+							setUploading(true);
+							setUploadMessage("");
+							try {
+								const body = new FormData();
+								body.append("orderId", selected.id);
+								body.append("file", receipt);
+								const response = await fetch("/api/bank-transfer/evidence", { method: "POST", body });
+								const result = await response.json().catch(() => ({}));
+								if (!response.ok) throw new Error(result.error || `Request failed (${response.status})`);
+								fileInput?.form?.reset();
+								setReceipt(null);
+								setUploadMessage("Payment proof attached.");
+								await refreshDetail();
+							} catch (e) {
+								setUploadMessage((e as Error).message);
+							} finally {
+								setUploading(false);
+							}
+						}}
 						onBack={() => {
 							setSelected(null);
 							setDetail(null);
@@ -375,6 +411,13 @@ function OrderDetail({
 	detail,
 	loading,
 	notice,
+	receipt,
+	uploading,
+	fileInput,
+	uploadMessage,
+	onReceipt,
+	onFileInput,
+	onUpload,
 	onBack,
 	onChanged,
 }: {
@@ -382,6 +425,13 @@ function OrderDetail({
 	detail: BankDetail | null;
 	loading: boolean;
 	notice: string;
+	receipt: File | null;
+	uploading: boolean;
+	fileInput: HTMLInputElement | null;
+	uploadMessage: string;
+	onReceipt: (file: File | null) => void;
+	onFileInput: (input: HTMLInputElement | null) => void;
+	onUpload: () => Promise<void>;
 	onBack: () => void;
 	onChanged: () => Promise<void>;
 }) {
@@ -652,6 +702,41 @@ function OrderDetail({
 
 					{tab === "docs" && (
 						<Section title="Order Documents">
+							<form
+								className="mb-4 rounded-lg border border-[#2a1f4d] bg-[#0c0818] p-3"
+								onSubmit={async (event) => {
+									event.preventDefault();
+									await onUpload();
+								}}
+							>
+								<label className="mb-2 block text-xs font-semibold text-[#f0e6ff]" htmlFor={`proof-${row.id}`}>
+									Attach payment proof
+								</label>
+								<div className="flex flex-wrap items-center gap-2">
+									<input
+										id={`proof-${row.id}`}
+										type="file"
+										accept=".pdf,.csv,.png,.jpg,.jpeg,application/pdf,text/csv,image/png,image/jpeg"
+										ref={onFileInput}
+										onChange={(event) => onReceipt(event.target.files?.[0] ?? null)}
+										className="min-w-0 flex-1 text-xs text-[#b9aee0] file:mr-2 file:rounded-md file:border-0 file:bg-[#2a1f4d] file:px-2 file:py-1.5 file:text-xs file:text-[#f0e6ff]"
+									/>
+									<button
+										type="submit"
+										disabled={!receipt || uploading}
+										className="inline-flex items-center gap-1.5 rounded-lg bg-[#7c3aed] px-3 py-1.5 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+									>
+										{uploading ? <Loader2 size={13} className="animate-spin" /> : <Paperclip size={13} />}
+										{uploading ? "Uploading…" : "Upload proof"}
+									</button>
+								</div>
+								<p className="mt-2 text-[11px] text-[#8a80b0]">PDF, CSV, PNG or JPEG, up to 15 MB.</p>
+								{uploadMessage && (
+									<p role="status" className={`mt-2 text-xs ${uploadMessage === "Payment proof attached." ? "text-[#7dffa8]" : "text-[#ff9988]"}`}>
+										{uploadMessage}
+									</p>
+								)}
+							</form>
 							{detail.docs.map((d: any) => (
 								<DocRow
 									key={d.id}
