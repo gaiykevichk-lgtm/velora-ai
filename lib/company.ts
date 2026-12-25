@@ -1,12 +1,12 @@
 // Single source of truth for operator details shown across the site.
 export const COMPANY = {
-	name: "BRENQ SAS",
-	registration: "RCS Paris — number to be confirmed",
+	name: "BRENQ",
+	registration: "133 906 503 R.C.S. Nîmes",
 	country: "France",
-	address: "Paris, France — registered address to be confirmed",
+	address: "3 rue du Vaccarès, 30900 Nîmes, France",
 	email: "contact@brenqai.com",
-	phone: "+33 1 00 00 00 00",
-	phoneHref: "tel:+33100000000",
+	phone: "+33 9 18 72 99 47",
+	phoneHref: "tel:+33918729947",
 	supportHours: "Monday–Friday, 09:00–18:00 (Paris time)",
 	platformName: "BRENQ AI",
 	platformUrl: "https://brenqai.com",

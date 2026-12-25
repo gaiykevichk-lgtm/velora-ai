@@ -7,7 +7,7 @@ test('public pages use the agreed navigation and canonical legal routes',()=>{
  for(const route of ['/services','/pricing','/about','/contacts','/faq','/terms-and-conditions','/privacy-policy']) assert.ok(s.includes(route));
  assert.doesNotMatch(s,/Field Guide|human-assisted|Visa|Mastercard|Priority GPU|Dedicated API/);
  assert.match(s,/COMPANY\.name/);assert.match(s,/COMPANY\.registration/);assert.match(s,/COMPANY\.email/);assert.match(s,/COMPANY\.phone/);assert.match(s,/TokenEstimator/);assert.doesNotMatch(s,/Velora|Omnix|ORIA|oria\.com\.im|34637558778|108 261 926/);
- const c=source('lib/company.ts');assert.match(c,/BRENQ SAS/);assert.match(c,/contact@brenqai\.com/);assert.match(c,/BRENQ AI/);assert.match(c,/https:\/\/brenqai\.com/);assert.doesNotMatch(source('app/site-content.tsx'),/Velora|Omnix|veloraai/);
+ const c=source('lib/company.ts');assert.match(c,/name: "BRENQ"/);assert.match(c,/registration: "133 906 503 R\.C\.S\. Nîmes"/);assert.match(c,/address: "3 rue du Vaccarès, 30900 Nîmes, France"/);assert.match(c,/phone: "\+33 9 18 72 99 47"/);assert.match(c,/phoneHref: "tel:\+33918729947"/);assert.match(c,/contact@brenqai\.com/);assert.match(c,/BRENQ AI/);assert.match(c,/https:\/\/brenqai\.com/);assert.doesNotMatch(source('app/site-content.tsx'),/Velora|Omnix|veloraai/);
 });
 test('home sections follow reference order without additional model marketing',()=>{
  const s=source('app/page.tsx');const order=['v-hero','ExampleGallery compact','id="why"','id="features"','id="services"','<ContactForm','v-feedback','<FaqSection'];
