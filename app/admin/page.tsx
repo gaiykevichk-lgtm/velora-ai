@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
 import { adminUser } from "@/lib/admin";
 import { AdminApp } from "./admin-app";
+import { AdminLogin } from "./admin-login";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +8,6 @@ export const metadata = { title: "Admin — BRENQ AI" };
 
 export default async function AdminPage() {
 	const admin = await adminUser();
-	if (!admin) redirect("/studio");
+	if (!admin) return <AdminLogin />;
 	return <AdminApp email={admin.email} />;
 }

@@ -340,6 +340,15 @@ export function AdminApp({ email }: { email: string }) {
 						</div>
 						<p className="mt-3 text-[11px] text-[#8a80b0]">
 							Showing {filtered.length} of {orders.length} orders · Signed in as {email}
+							<button
+								className="ml-3 underline"
+								onClick={async () => {
+									await fetch("/api/admin/auth", { method: "DELETE" });
+									window.location.reload();
+								}}
+							>
+								Sign out
+							</button>
 						</p>
 					</>
 				) : (
