@@ -16,6 +16,7 @@ import {
 import { deliverPurchaseReceipt } from "@/lib/receipt-delivery";
 import { refreshEmailStatuses } from "@/lib/email-log";
 import { grantTokens } from "@/lib/tokens";
+import { reissueOrderDocuments } from "@/lib/bank-document-corrections";
 
 export const runtime = "nodejs";
 const paymentBase = {
@@ -46,6 +47,10 @@ const refundSchema = z.object({
 	tokenCorrection: z.number().int().min(0).max(1000000).default(0),
 });
 
+const documentRevisionSchema = z.object({
+	orderId: z.string().uuid(),
+	reason: z.string().trim().min(5).max(500),
+});
 function eurToCents(n: number) {
 	return Math.round(n * 100);
 }
@@ -96,10 +101,21 @@ export async function POST(req: NextRequest) {
 		const pool = await dbAsync();
 		if (!("connect" in pool))
 			throw new Error("Bank transfer admin requires persistent PostgreSQL.");
+		const body = await req.json().catch(() => null);
+		if (action === "reissue-documents") {
+			const parsed = documentRevisionSchema.safeParse(body);
+			if (!parsed.success) return NextResponse.json({ error: "Provide the order and a reason for reissuing the documents." }, { status: 400 });
+			const result = await reissueOrderDocuments(pool, parsed.data.orderId, admin.email, parsed.data.reason);
+			const versions = (await pool.query(
+				"SELECT id,kind,doc_number,version,created_at FROM bank_order_documents WHERE order_id=$1 ORDER BY kind,version DESC",
+				[parsed.data.orderId],
+			)).rows;
+			return NextResponse.json({ ...result, unchanged: result?.unchanged ?? false, documents: versions });
+		}
 		if (action === "resend-receipt") {
 			// Sends the payment-confirmation email again. Never credits tokens or
 			// creates a new invoice; the send is recorded in the order's email log.
-			const parsed = markSchema.safeParse(await req.json().catch(() => null));
+			const parsed = markSchema.safeParse(body);
 			if (!parsed.success)
 				return NextResponse.json({ error: "Invalid request." }, { status: 400 });
 			const current = (

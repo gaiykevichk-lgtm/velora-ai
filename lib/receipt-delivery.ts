@@ -33,7 +33,7 @@ export async function deliverPurchaseReceipt(
 						[orderId],
 					)
 				: await pool.query(
-						"SELECT o.id,o.email,o.eur_amount,COALESCE(o.credited_tokens,o.tokens) AS tokens,o.status,d.id AS invoice_id,d.doc_number AS invoice_number,o.buyer FROM bank_orders o JOIN bank_order_documents d ON d.order_id=o.id AND d.kind='invoice' WHERE o.id=$1 ORDER BY d.created_at LIMIT 1",
+						"SELECT o.id,o.email,o.eur_amount,COALESCE(o.credited_tokens,o.tokens) AS tokens,o.status,d.id AS invoice_id,d.doc_number AS invoice_number,o.buyer FROM bank_orders o JOIN bank_order_documents d ON d.order_id=o.id AND d.kind='invoice' WHERE o.id=$1 ORDER BY d.version DESC,d.created_at DESC LIMIT 1",
 						[orderId],
 					);
 		const order =

@@ -95,7 +95,7 @@ test("SWIFT mail keeps the order price separate from the GBP amount to transfer"
 				bic: "TCCLGB3L",
 				bank: "The Currency Cloud Limited",
 				currency: "GBP",
-				address: "3 RUE DU VACCARES, NIMES, 30900, FRANCE",
+				address: "3 rue du Vaccarès, 30900 Nîmes, France",
 			},
 			creditDays: 5,
 		},
@@ -305,8 +305,8 @@ test("lawful text describes tokens as usage units, keeps tax fields blank", () =
 test("invoices show the legal seller address, not the bank address", () => {
 	const orders = readFileSync("app/api/bank-transfer/orders/route.ts", "utf8");
 	const documents = readFileSync("app/api/bank-transfer/documents/route.ts", "utf8");
-	assert.match(orders, /Seller: \$\{cfg\.seller\.legalName\}, \$\{COMPANY\.address\}/);
-	assert.match(documents, /Seller: \$\{sl\.legalName\}, \$\{COMPANY\.address\}/);
+	assert.match(orders, /const party = bankInvoiceParty\(\)[\s\S]*Seller: \$\{party\.legalName\}, \$\{party\.address\}/);
+	assert.match(documents, /const party = bankInvoiceParty\(\)[\s\S]*Seller: \$\{party\.legalName\}, \$\{party\.address\}/);
 	assert.doesNotMatch(orders, /Seller: .*cfg\.seller\.(address|country)/);
 	assert.doesNotMatch(documents, /Seller: .*sl\.address/);
 });

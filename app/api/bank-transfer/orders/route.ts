@@ -7,7 +7,6 @@ import { user } from "@/lib/auth";
 import { adminUser } from "@/lib/admin";
 import { dbAsync } from "@/lib/db";
 import { failure, originAllowed, unauthorized } from "@/lib/api";
-import { COMPANY } from "@/lib/company";
 import {
 	BANK_MAX_EUR,
 	BANK_MIN_EUR,
@@ -16,6 +15,7 @@ import {
 	bankAccountFromOrder,
 	bankAccountFromSeller,
 	bankConfig,
+	bankInvoiceParty,
 	bankAccountFor,
 	bankAccountSchema,
 	bankTermsFor,
@@ -59,23 +59,33 @@ function docPdf(
 	cfg: ReturnType<typeof bankConfig>,
 	account: BankAccount,
 ) {
+	const party = bankInvoiceParty();
+	const bank = { ...account, legalName: party.legalName, address: party.address };
 	const b = order.buyer as Record<string, string>;
 	const buyerLine =
 		order.buyer.kind === "company"
 			? `${b.legalName}, reg. ${b.regNumber}, rep. ${b.repName}${b.vat ? `, VAT ${b.vat}` : ""}, ${b.country}, ${b.address}`
 			: `${b.fullName}, ${b.country}, ${b.address}`;
+	// Version is explicit when a corrected copy is issued, never inferred from download date.
+	const version = Number(
+		(order.documents?.find?.((entry: any) => entry.kind === kind)?.version) || 1,
+	);
+	const correction = order.documents?.find?.((entry: any) => entry.kind === kind)?.payload?.revision;
 	return textPdf(`${kind} ${docNumber}`, [
-		`${kind}: ${docNumber} (version 1, ${new Date().toISOString().slice(0, 10)})`,
-		`Seller: ${cfg.seller.legalName}, ${COMPANY.address}`,
-		`Buyer: ${buyerLine} <${order.email}>`,
+		`${kind}: ${docNumber} (version ${version}, ${new Date().toISOString().slice(0, 10)})`,
+		`Seller: ${party.legalName}, ${party.address}`,
+		`Seller registration: ${party.registration} · VAT ${party.vatId}`,
+		`Seller contact: ${party.email} · ${party.phone}`,
+		`Buyer: ${buyerLine} <${order.email || b.email}>`,
 		`Order: ${order.public_number}, confirmed ${new Date(order.confirmed_at).toISOString()}`,
 		`Prepaid package of ${Number(order.tokens).toLocaleString("en-US")} tokens for BRENQ AI services, ${order.eur_amount} EUR.`,
-		`Recipient: ${account.legalName}, IBAN ${account.iban}, BIC ${account.bic}, ${account.bank}.`,
-		`Receiving account: ${account.label}. Payment currency: ${account.currency}.`,
+		`Recipient: ${bank.legalName}, ${bank.address}, IBAN ${bank.iban}, BIC ${bank.bic}, ${bank.bank}.`,
+		`Receiving account: ${bank.label}. Payment currency: ${bank.currency}.`,
 		`Payment reference: Invoice ${order.invoice_number ?? order.public_number}.`,
-		`Price: ${Number(order.eur_amount).toFixed(2)} EUR. Amount to transfer: ${Number(order.eur_amount).toFixed(2)} ${account.currency}.`,
-		`Validity: ${cfg.validityMonths} months from crediting. Credit after receipt within ${account.creditDays} business days.`,
+		`Price: ${Number(order.eur_amount).toFixed(2)} EUR. Amount to transfer: ${Number(order.eur_amount).toFixed(2)} ${bank.currency}.`,
+		`Validity: ${cfg.validityMonths} months from crediting. Credit after receipt within ${bank.creditDays} business days.`,
 		`Terms ${order.terms_version}. Tokens are service usage units, not money and not transferable.`,
+		...(version > 1 ? [`This copy replaces version ${version - 1}. No additional payment or token credit was made.${correction?.reason ? ` Reason: ${correction.reason}.` : ""}`] : []),
 	]);
 }
 
@@ -229,7 +239,7 @@ export async function POST(req: NextRequest) {
 					dedupeConflict = true;
 				} else {
 					const invoiceDocument = await client.query(
-						"SELECT doc_number FROM bank_order_documents WHERE order_id=$1 AND kind='invoice' ORDER BY created_at LIMIT 1",
+						"SELECT doc_number FROM bank_order_documents WHERE order_id=$1 AND kind='invoice' ORDER BY version DESC, created_at DESC LIMIT 1",
 						[order.id],
 					);
 					order.invoice_number = invoiceDocument.rows[0]?.doc_number ?? order.public_number;
@@ -239,9 +249,11 @@ export async function POST(req: NextRequest) {
 					"INSERT INTO bank_seq (year,last_no) VALUES ($1,1) ON CONFLICT (year) DO UPDATE SET last_no=bank_seq.last_no+1 RETURNING last_no",
 					[year],
 				);
-				const publicNumber = `VEL-${year}-${String(seq.rows[0].last_no).padStart(6, "0")}`;
+				const prefix = (process.env.BANK_PUBLIC_NUMBER_PREFIX || "BRQ").trim().toUpperCase();
+				const publicNumber = `${prefix && prefix !== "VEL" ? prefix : "BRQ"}-${year}-${String(seq.rows[0].last_no).padStart(6, "0")}`;
 				const id = randomUUID();
-				const seller = { ...receiver };
+				const party = bankInvoiceParty();
+				const seller = { ...receiver, legalName: party.legalName, address: party.address };
 				const termsText = bankTermsFor(receiver, cfg);
 				const termsVersion = bankTermsVersionFor(receiver, cfg);
 				const description = `Prepaid package of ${tokens.toLocaleString("en-US")} tokens for BRENQ AI services`;
@@ -322,7 +334,7 @@ export async function POST(req: NextRequest) {
 		const origin = new URL(process.env.APP_BASE_URL!).origin;
 		const invoiceRow = (
 			await pool.query(
-				"SELECT doc_number FROM bank_order_documents WHERE order_id=$1 AND kind='invoice' ORDER BY created_at LIMIT 1",
+				"SELECT doc_number FROM bank_order_documents WHERE order_id=$1 AND kind='invoice' ORDER BY version DESC, created_at DESC LIMIT 1",
 				[order.id],
 			)
 		).rows[0];
@@ -429,7 +441,7 @@ export async function GET(req: NextRequest) {
 						{ status: 404 },
 					);
 				const inv = await pool.query(
-					"SELECT id,doc_number FROM bank_order_documents WHERE order_id=$1 AND kind='invoice' ORDER BY created_at LIMIT 1",
+					"SELECT id,doc_number FROM bank_order_documents WHERE order_id=$1 AND kind='invoice' ORDER BY version DESC, created_at DESC LIMIT 1",
 					[id],
 				);
 				return NextResponse.json({
@@ -442,7 +454,7 @@ export async function GET(req: NextRequest) {
 			}
 			const { rows: baseRows } = await pool.query(mine, [account.id]);
 			const invoices = await pool.query(
-				"SELECT d.id,d.order_id,d.doc_number FROM bank_order_documents d JOIN bank_orders o ON o.id=d.order_id WHERE o.user_id=$1 AND d.kind='invoice' ORDER BY d.created_at",
+				"SELECT DISTINCT ON (d.order_id) d.id,d.order_id,d.doc_number FROM bank_order_documents d JOIN bank_orders o ON o.id=d.order_id WHERE o.user_id=$1 AND d.kind='invoice' ORDER BY d.order_id,d.version DESC,d.created_at DESC",
 				[account.id],
 			);
 			const rows = baseRows.map((r: any) => {
@@ -485,9 +497,15 @@ export async function GET(req: NextRequest) {
 						id,
 					])
 				).rows[0] ?? null;
-			const docs = (
+			const latestDocs = (
 				await pool.query(
-					"SELECT * FROM bank_order_documents WHERE order_id=$1 ORDER BY created_at",
+					"SELECT DISTINCT ON (kind) * FROM bank_order_documents WHERE order_id=$1 ORDER BY kind,version DESC,created_at DESC",
+					[id],
+				)
+			).rows;
+			const previousDocs = (
+				await pool.query(
+					"SELECT * FROM bank_order_documents WHERE order_id=$1 ORDER BY kind,version DESC,created_at DESC",
 					[id],
 				)
 			).rows;
@@ -515,7 +533,8 @@ export async function GET(req: NextRequest) {
 				evidence,
 				mail,
 				emails,
-				docs,
+				docs: latestDocs,
+				document_history: previousDocs,
 				history,
 				refunds,
 			});

@@ -2,6 +2,7 @@
 export const COMPANY = {
 	name: "BRENQ",
 	registration: "133 906 503 R.C.S. Nîmes",
+	vatId: "FR71133906503",
 	country: "France",
 	address: "3 rue du Vaccarès, 30900 Nîmes, France",
 	email: "contact@brenqai.com",

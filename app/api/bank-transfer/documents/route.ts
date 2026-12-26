@@ -10,10 +10,10 @@ import {
 	bankAccountFromOrder,
 	formatParisDate,
 	formatParisDateTime,
+	bankInvoiceParty,
 	orderTransferCurrency,
 	textPdf,
 } from "@/lib/bank-transfer";
-import { COMPANY } from "@/lib/company";
 import { invoicePdf } from "@/lib/invoice-pdf.mjs";
 import { bankInvoicePayment } from "@/lib/bank-invoice-state.mjs";
 
@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
 		if (kind === "document" && doc) {
 			const row = (
 				await pool.query(
-					"SELECT d.kind,d.doc_number,d.payload,o.id AS order_id,o.user_id,o.email,o.status,o.public_number,o.eur_amount,o.tokens,o.credited_tokens,o.buyer,o.seller,o.confirmed_at,o.terms_version FROM bank_order_documents d JOIN bank_orders o ON o.id=d.order_id WHERE d.id=$1",
+					"SELECT d.kind,d.doc_number,d.version,d.payload,o.id AS order_id,o.user_id,o.email,o.status,o.public_number,o.eur_amount,o.tokens,o.credited_tokens,o.buyer,o.seller,o.confirmed_at,o.terms_version FROM bank_order_documents d JOIN bank_orders o ON o.id=d.order_id WHERE d.id=$1",
 					[doc],
 				)
 			).rows[0];
@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
 			if (!admin && row.user_id !== account.id)
 				return NextResponse.json({ error: "Not found." }, { status: 404 });
 			const b = row.buyer as Record<string, string>;
-			const sl = row.seller as Record<string, string>;
+			const party = bankInvoiceParty();
 			const receiver = bankAccountFromOrder(row.seller);
 			const buyerName =
 				row.buyer.kind === "company"
@@ -73,8 +73,8 @@ export async function GET(req: NextRequest) {
 					: null;
 			const shownTokens = Number(row.credited_tokens ?? row.tokens);
 			const shownAmount = paid ? paidCents / 100 : Number(row.eur_amount);
-			const pdf = row.kind === "invoice" ? await invoicePdf({number:row.doc_number,date:new Date(row.confirmed_at).toISOString().slice(0,10),email:row.email,buyerName,method:receiver?.label ?? "Bank transfer",reference:refs.join(", "),amount:shownAmount,tokens:shownTokens,paid,totalPaid:paidCents/100,status:row.status === "credited" ? "Review" : row.status,currency:transferCurrency}) : textPdf(`${row.kind} ${row.doc_number}`, [
-				`${String(row.kind).toUpperCase()} ${row.doc_number}`,
+		const pdf = row.kind === "invoice" ? await invoicePdf({number:row.doc_number,date:new Date(row.confirmed_at).toISOString().slice(0,10),email:row.email,buyerName,method:receiver?.label ?? "Bank transfer",reference:refs.join(", "),amount:shownAmount,tokens:shownTokens,paid,totalPaid:paidCents/100,status:row.status === "credited" ? "Review" : row.status,currency:transferCurrency,seller:party}) : textPdf(`${row.kind} ${row.doc_number}`, [
+				`${String(row.kind).toUpperCase()} ${row.doc_number} (v${row.version})`,
 				...(row.kind === "receipt"
 					? [
 							`Order: ${row.public_number}`,
@@ -82,8 +82,9 @@ export async function GET(req: NextRequest) {
 							`Tokens credited on: ${creditedAt ? formatParisDateTime(creditedAt) : "not credited yet"} (Paris time)`,
 						]
 					: [`Date: ${new Date(row.confirmed_at).toISOString().slice(0, 10)}   Order: ${row.public_number}`]),
-				`Seller: ${sl.legalName}, ${COMPANY.address}`,
-				`Seller registration: ${COMPANY.registration}`,
+				`Seller: ${party.legalName}, ${party.address}`,
+				`Seller registration: ${party.registration} · VAT ${party.vatId}`,
+				`Seller contact: ${party.email} · ${party.phone}`,
 				`Buyer: ${buyerName}, ${b.country}`,
 				`Buyer email: ${row.email}`,
 				`Item: Prepaid BRENQ AI tokens (usage units for AI generation)`,
@@ -104,9 +105,9 @@ export async function GET(req: NextRequest) {
 							`Status: ${row.status === "credited" ? "review" : row.status}`,
 							`Transfer reference: Invoice ${row.doc_number}`,
 						]),
-				`Seller VAT ID: to be confirmed by the seller`,
 				`Tokens valid 12 months from the credit date. Terms version ${row.terms_version}.`,
-				`IBAN ${sl.iban}   BIC ${sl.bic}   Bank ${sl.bank}`,
+				...(row.version > 1 ? [`This copy replaces version ${row.version - 1}. The original payment and token credit remain unchanged.`] : []),
+				`IBAN ${row.seller.iban}   BIC ${row.seller.bic}   Bank ${row.seller.bank}`,
 			]);
 			return new NextResponse(new Uint8Array(pdf), {
 				headers: {
@@ -134,7 +135,7 @@ export async function GET(req: NextRequest) {
 			const receiver = bankAccountFromOrder(o.seller);
 			const invRow = (
 				await pool.query(
-					"SELECT doc_number FROM bank_order_documents WHERE order_id=$1 AND kind='invoice' ORDER BY created_at LIMIT 1",
+					"SELECT doc_number FROM bank_order_documents WHERE order_id=$1 AND kind='invoice' ORDER BY version DESC, created_at DESC LIMIT 1",
 					[orderParam],
 				)
 			).rows[0];

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
+import { COMPANY } from "./company";
 
 export class BankConfigError extends Error {}
 
@@ -14,7 +15,7 @@ export const BANK_ACCOUNTS = {
 		currency: "EUR",
 		bank: process.env.BANK_FINOM_BANK?.trim() || "FINOM PAYMENTS",
 		country: "France",
-		address: "3 RUE DU VACCARES, NIMES, 30900, FRANCE",
+		address: COMPANY.address,
 		iban: process.env.BANK_FINOM_IBAN?.trim() || "FR7630833830000636685777676",
 		bic: process.env.BANK_FINOM_BIC?.trim() || "FNOMFRP2",
 		creditDays: 2,
@@ -24,7 +25,7 @@ export const BANK_ACCOUNTS = {
 		currency: "GBP",
 		bank: process.env.BANK_SWIFT_BANK?.trim() || "The Currency Cloud Limited",
 		country: "France",
-		address: "3 RUE DU VACCARES, NIMES, 30900, FRANCE",
+		address: COMPANY.address,
 		iban: process.env.BANK_SWIFT_IBAN?.trim() || "GB96TCCL04143488213257",
 		bic: process.env.BANK_SWIFT_BIC?.trim() || "TCCLGB3L",
 		creditDays: 5,
@@ -75,6 +76,18 @@ export function bankAccountFromSeller(seller: unknown): BankAccount | null {
 	return account && account.iban === value.iban && account.bic === value.bic
 		? account
 		: null;
+}
+
+// Current seller particulars for generated copies, never an old order snapshot.
+export function bankInvoiceParty() {
+	return {
+		legalName: COMPANY.name,
+		registration: COMPANY.registration,
+		vatId: COMPANY.vatId,
+		address: COMPANY.address,
+		email: COMPANY.email,
+		phone: COMPANY.phone,
+	};
 }
 // Orders created before the two-account selector used the seller snapshot
 // directly. Keep those documents readable without rewriting their history.
@@ -131,7 +144,7 @@ export function bankConfig() {
 		return {
 			id,
 			label: account.label,
-			legalName,
+			legalName: legalName === "BRENQ" ? COMPANY.name : legalName,
 			iban,
 			bic,
 			bank: account.bank,
@@ -500,7 +513,7 @@ export async function buildOrderDossier(
 	).rows;
 	const docs = (
 		await pool.query(
-			"SELECT * FROM bank_order_documents WHERE order_id=$1 ORDER BY created_at",
+			"SELECT DISTINCT ON (kind) * FROM bank_order_documents WHERE order_id=$1 ORDER BY kind,version DESC,created_at DESC",
 			[orderId],
 		)
 	).rows;
@@ -585,12 +598,26 @@ export async function buildOrderDossier(
 			),
 		},
 	];
+	const revisions = (
+		await pool.query(
+			"SELECT kind,reason,actor_email,created_at FROM bank_document_revisions WHERE order_id=$1 ORDER BY created_at",
+			[orderId],
+		)
+	).rows;
+	if (revisions.length)
+		files.push({
+			name: `dossier-${order.public_number}/document-revisions.txt`,
+			data: Buffer.from(revisions.map((row: any) => `${row.created_at} · ${row.kind} · ${row.actor_email} · ${row.reason}`).join("\n"), "utf8"),
+		});
 	for (const doc of docs as any[])
 		files.push({
-			name: `dossier-${order.public_number}/${doc.kind}-${doc.doc_number}.pdf`,
-			data: textPdf(`${doc.kind} ${doc.doc_number}`, [
+			name: `dossier-${order.public_number}/${doc.kind}-${doc.doc_number}-v${doc.version}.pdf`,
+			data: textPdf(`${doc.kind} ${doc.doc_number} v${doc.version}`, [
 				`${doc.kind}: ${doc.doc_number} v${doc.version}`,
 				`Order ${order.public_number}: ${Number(order.tokens).toLocaleString("en-US")} tokens, ${Number(order.eur_amount)} EUR.`,
+				`Seller: ${COMPANY.name}, ${COMPANY.address}. ${COMPANY.registration}. VAT ${COMPANY.vatId}.`,
+				`Seller contact: ${COMPANY.email}, ${COMPANY.phone}.`,
+				...(doc.version > 1 ? [`Correction reason: ${doc.payload?.revision?.reason ?? "corrected copy"}. Banking and token events are unchanged.`] : []),
 				`Terms ${order.terms_version}.`,
 			]),
 		});
