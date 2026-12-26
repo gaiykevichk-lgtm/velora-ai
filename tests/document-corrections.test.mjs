@@ -42,7 +42,9 @@ test("approved invoice has BRENQ details, a complete order number and no visible
 		.find((stream) => stream.contents?.length > 10000);
 	const source = Buffer.from(artwork.contents).toString("latin1");
 	assert.doesNotMatch(source, /592\.65628 77 Tm/);
-	assert.ok((source.match(/Tj/g) || []).length > 250);
+	assert.doesNotMatch(source, /\bTj\b|\bTJ\b/);
+	assert.match(source, /\bBDC\b/);
+	assert.doesNotMatch(source, /\bBT\b[\s\S]*?\bET\b/);
 	assert.equal(doc.getPageCount(), 1);
 	const fonts = doc.getPages()[0].node.normalizedEntries().Resources.lookup(PDFName.of("Font"));
 	assert.ok([...fonts.entries()].some(([, ref]) => doc.context.lookup(ref).get(PDFName.of("Subtype"))?.toString() === "/Type0"));
