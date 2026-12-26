@@ -131,7 +131,7 @@ export const FINAL_BANK_TERMS_TEXT =
 	"Tokens are platform usage units: they are not money, cannot be transferred or withdrawn, and do not create a subscription. " +
 	"Mandatory French and EU consumer rights, including the statutory 14-day withdrawal right for distance purchases, are not limited by these terms. " +
 	"Unused tokens can be refunded to the original paying account within 30 calendar days of purchase; after that period unused tokens remain usable for the full validity period. " +
-	"The seller is BRENQ (registered seller details to be confirmed).";
+	"The seller is BRENQ (SIREN 133 906 503; French VAT FR35133906503).";
 
 export function bankConfig() {
 	const legalName = process.env.BANK_SELLER_NAME?.trim() || "BRENQ";

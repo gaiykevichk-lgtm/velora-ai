@@ -52,7 +52,8 @@ test("all bank documents use BRENQ particulars and new orders use the BRQ prefix
 	const orders = read("app/api/bank-transfer/orders/route.ts");
 	const documents = read("app/api/bank-transfer/documents/route.ts");
 	const party = read("lib/bank-transfer.ts");
-	assert.match(read("lib/company.ts"), /FR71133906503/);
+	assert.match(read("lib/company.ts"), /vatId: "FR35133906503"/);
+	assert.equal(COMPANY.vatId, "FR35133906503");
 	assert.match(party, /vatId: COMPANY\.vatId/);
 	assert.match(party, /COMPANY\.address/);
 	assert.doesNotMatch(orders, /`VEL-\$\{year\}/);
