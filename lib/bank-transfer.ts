@@ -451,27 +451,33 @@ export function zipFiles(files: { name: string; data: Buffer }[]): Buffer {
 	return Buffer.concat(chunks);
 }
 
-// The PDF is written as Latin-1, so letters outside it (e.g. ž, ł) are reduced
-// to their base letter instead of being truncated into wrong characters.
-function pdfText(value: string) {
-	return value
-		.split("")
-		.map((ch) => {
-			if (ch.charCodeAt(0) <= 0xff) return ch;
-			const base = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-			return /^[\x20-\x7e]+$/.test(base) ? base : "?";
-		})
-		.join("");
+// Encode the built-in Helvetica resource with WinAnsi rather than raw Latin-1.
+// This preserves French accents and uses a valid byte for each visible glyph.
+function pdfHexText(value: string) {
+	const physical: Record<string, number> = {
+		"€": 0x80, "‚": 0x82, "ƒ": 0x83, "„": 0x84, "…": 0x85, "†": 0x86,
+		"‡": 0x87, "ˆ": 0x88, "‰": 0x89, "Š": 0x8a, "‹": 0x8b, "Œ": 0x8c,
+		"Ž": 0x8e, "‘": 0x91, "’": 0x92, "“": 0x93, "”": 0x94, "•": 0x95,
+		"–": 0x96, "—": 0x97, "˜": 0x98, "™": 0x99, "š": 0x9a, "›": 0x9b,
+		"œ": 0x9c, "ž": 0x9e, "Ÿ": 0x9f,
+	};
+	const bytes = [...value].flatMap((ch) => {
+		const code = physical[ch] ?? ch.charCodeAt(0);
+		if ((code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff) || (code >= 0x80 && code <= 0x9f && ch in physical)) {
+			return [code];
+		}
+		const ascii = ch.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+		return /^[\x20-\x7e]+$/.test(ascii) ? [...ascii].map((letter) => letter.charCodeAt(0)) : [0x3f];
+	});
+	return `<${Buffer.from(bytes).toString("hex").toUpperCase()}>`;
 }
 
 export function textPdf(title: string, lines: string[]): Buffer {
-	const safe = lines.map((l) =>
-		pdfText(l.replace(/[^\x20-\x7E\xA0-\uFFFF]/g, "?")).slice(0, 160),
-	);
+	const safe = lines.map((line) => pdfHexText([...line].slice(0, 160).join("")));
 	const content = [
 		"BT /F1 13 Tf 56 760 Td",
 		...safe.flatMap((l, i) => [
-			`(${l.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)")}) Tj`,
+			`${l} Tj`,
 			...(i < safe.length - 1 ? ["0 -20 Td"] : []),
 		]),
 		"ET",
@@ -481,7 +487,7 @@ export function textPdf(title: string, lines: string[]): Buffer {
 		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
 		"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
 		`<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
-		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
 		`<< /Title (${title.slice(0, 80)}) >>`,
 	];
 	let out = "%PDF-1.4\n";

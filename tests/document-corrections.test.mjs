@@ -20,6 +20,7 @@ registerHooks({
 	},
 });
 const { reissueOrderDocuments, SELLER_CORRECTION_REASON } = await import("../lib/bank-document-corrections.ts");
+const { textPdf } = await import("../lib/bank-transfer.ts");
 
 const read = (path) => readFileSync(path, "utf8");
 const sample = {
@@ -145,6 +146,14 @@ test("Documents and Dossier read the current revision, never a random old copy",
 	assert.match(dossier, /SELECT DISTINCT ON \(kind\) \* FROM bank_order_documents WHERE order_id=\$1 ORDER BY kind,version DESC,created_at DESC/);
 	assert.match(documents, /d\.doc_number,d\.version/);
 	assert.match(documents, /kind='invoice' ORDER BY version DESC, created_at DESC LIMIT 1/);
+});
+
+test("French address survives in generated confirmation and receipt PDFs", async () => {
+	const bytes = textPdf("Receipt", [`Seller: BRENQ, ${COMPANY.address}`]);
+	const source = bytes.toString("latin1");
+	assert.match(source, /\/Encoding \/WinAnsiEncoding/);
+	assert.ok(source.includes(`<${Buffer.from(`Seller: BRENQ, ${COMPANY.address}`, "latin1").toString("hex").toUpperCase()}> Tj`));
+	assert.ok(COMPANY.address.includes("Vaccarès") && COMPANY.address.includes("Nîmes"));
 });
 
 test("seller correction covers all three originals and adds no new payment or token event", () => {
