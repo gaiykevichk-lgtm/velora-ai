@@ -49,7 +49,7 @@ export async function reissueOrderDocuments(
 			};
 			await client.query(
 				"INSERT INTO bank_order_documents (id,order_id,kind,doc_number,version,payload) VALUES ($1,$2,$3,$4,$5,$6)",
-				[id, orderId, kind, from.doc_number, next, JSON.stringify(payload)],
+				[id, orderId, kind, `${from.doc_number}-R${next}`, next, JSON.stringify(payload)],
 			);
 			await client.query(
 				"INSERT INTO bank_document_revisions (id,order_id,kind,from_document_id,document_id,reason,actor_email) VALUES ($1,$2,$3,$4,$5,$6,$7)",

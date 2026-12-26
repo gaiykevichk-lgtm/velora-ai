@@ -77,7 +77,7 @@ test("document correction keeps receipts, balances and audit history intact", as
 	});
 	db.public.none(`CREATE TABLE users (id uuid PRIMARY KEY, tokens int NOT NULL);
 		CREATE TABLE bank_orders (id uuid PRIMARY KEY, public_number text, status text, seller jsonb, tokens int NOT NULL, credited_tokens int, updated_at timestamptz NOT NULL);
-		CREATE TABLE bank_order_documents (id uuid PRIMARY KEY, order_id uuid, kind text, doc_number text, version int NOT NULL, payload jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+		CREATE TABLE bank_order_documents (id uuid PRIMARY KEY, order_id uuid, kind text, doc_number text UNIQUE, version int NOT NULL, payload jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
 		CREATE TABLE bank_document_revisions (id uuid PRIMARY KEY, order_id uuid, kind text, from_document_id uuid, document_id uuid, reason text, actor_email text, created_at timestamptz NOT NULL DEFAULT now());
 		CREATE TABLE bank_audit_log (id uuid PRIMARY KEY, order_id uuid, actor_email text, action text, detail jsonb, created_at timestamptz NOT NULL DEFAULT now());
 		CREATE TABLE bank_payments (id uuid PRIMARY KEY);
@@ -124,7 +124,7 @@ test("document correction keeps receipts, balances and audit history intact", as
 	assert.match(helper, /FOR UPDATE/);
 	assert.match(helper, /ORDER BY version DESC, created_at DESC/);
 	assert.match(helper, /Number\(doc\.version\)/);
-	assert.match(helper, /doc_number, next, JSON\.stringify\(payload\)/);
+	assert.match(helper, /`\$\{from\.doc_number\}-R\$\{next\}`, next, JSON\.stringify\(payload\)/);
 	assert.match(helper, /bank_document_revisions/);
 	assert.match(helper, /documents\.reissued/);
 	assert.doesNotMatch(helper, /UPDATE (users|bank_payments|bank_refunds|token_lots|token_transactions|bank_orders)|INSERT INTO token_|UPDATE token_/);
